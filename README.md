@@ -1,0 +1,63 @@
+# Revision Tree Company LLC • website operations
+
+Primary address is https://revisiontreecompany.com/. The website is a static directory. It needs no application server or database. The business contact is Robert at 505-301-0830. Keep the owner in control of the registrar, Git repository, hosting, mailbox, search and advertising accounts.
+
+## Release status
+
+This package contains the independent build and deployment recipe. It does not prove that a hosting or DNS change has occurred. Before going live, confirm the recipient, configure the web form and verify delivery. Until that happens the default build prepares a text message for the customer to send and offers direct phone links. No online callback button appears without a configured endpoint. Use real, authorized job photos only. The current art is the company's original Sandia illustration.
+
+## Run, edit and move the site
+
+Python 3.9 or later builds the site with the standard library. The prebuilt public directory works without Python. In the repository root run these commands.
+
+```sh
+python3 build.py
+python3 checks/site.py
+python3 checks/callback.py
+node checks/mail.test.js
+node checks/sms.test.js
+python3 -m http.server 4173 --bind 127.0.0.1 --directory public
+```
+
+Open http://127.0.0.1:4173/ locally. For full layout tests, use a development environment with Playwright for Python and Chromium installed. Run `python3 checks/layout.py` with the server running and `python3 checks/flow.py` for the separate intercepted form test. Set AXE_PATH to a local copy of axe-core to include automatic accessibility checks. None of these tests sends a message.
+
+- Edit service and area content in src/content.py. Change FAQ, estimate, privacy and card text in src/*.html. Shared navigation, HTML and SEO generation live in build.py.
+- Style, interactions, artwork, public IndexNow proof file and error page live in public/. Rebuild generated HTML after each source change. If editing slugs, remove obsolete output folders and create permanent redirects on the host. Update the expected site inventory in checks/site.py.
+- To migrate, copy only public/ to the new site's document root. Enable directory index.html, a real 404 status with 404.html, HTTPS and the headers in render.yaml. Redirect HTTP and www to the apex over HTTPS, preserving paths. Do not use a catch-all homepage rewrite. Keep absolute paths rooted at the domain.
+- If a different form service is selected, update the allowed destination and validation in build.py, the privacy notice, CSP and tests together. Keep the phone and SMS fallbacks. No AI or platform-specific website runtime is required.
+
+## Connect callback delivery
+
+1. Confirm the owner-approved receiving inbox. In the owner's Google account, create a standalone project at https://script.google.com/ and paste mail/Code.gs. Set the script property ESTIMATE_TO to the approved inbox in Project Settings. Do not place the inbox, credentials, tokens or app passwords in the frontend or repository.
+2. Run sendMailTest as the owner. Authorize only the reviewed script. Confirm receipt of the clearly labeled setup message. Check quotas at https://developers.google.com/apps-script/guides/services/quotas. The published consumer allowance at review was 100 recipients per day, shared with other scripts under that account. Quotas can change.
+3. Deploy a web app that executes as the owner and accepts anonymous requests. Use the public /exec URL, never a development or editor link. If the account forbids anonymous web apps, leave this feature disabled until a supported mail endpoint is provisioned. Keep the script project private.
+4. Set the host's build environment variable ESTIMATE_ENDPOINT to the public /exec URL and rebuild. This URL is public by design. The fixed destination stays in script properties. The handler rejects invalid input, links, honeypot submissions and rapid duplicate numbers. Short-lived cache counters limit volume but can be evicted. The handler sends plain text without attachments. It does not store a customer database. Quota, authorization and mailbox filters can prevent delivery.
+5. From a signed-out browser submit the site form with service Tree removal, area Four Hills, callback 505-555-0100 and notes starting with [TEST] Website delivery check. Do not call. Add a unique timestamp. Check the actual destination including spam. Match the timestamp, callback and fields. Record receipt time and message ID privately. Repeat on the custom domain after switching. A success screen does not prove inbox delivery.
+6. If needed, edit the Apps Script deployment to a new version while retaining its URL. On failure remove ESTIMATE_ENDPOINT and rebuild to restore call and text only. Keep prior working versions until verification.
+
+## Deploy to Render
+
+- Source repository https://github.com/Biaib18/revision-tree-company- on the main branch. Keep account data, DNS exports, credentials and backup bundles out of this public repository. Grant the hosting integration access only to the website repository.
+- In https://dashboard.render.com/ check the workspace, unpaid static hosting allowance, remaining included domains, build minutes and bandwidth. Check billing safeguards. Stop before any additional fee. Choose New Blueprint with this repository and render.yaml. Review the plan for a single static site and no paid services. Alternatively create one Static Site on main using `python3 build.py`, directory `public` and copy all headers from render.yaml in the dashboard. Choose one deployment method.
+- Configure ESTIMATE_ENDPOINT as above. Confirm the serving commit, status, /tree-removal/, /privacy/, a missing page, /robots.txt, /sitemap.xml and the real estimate delivery on the assigned Render hostname. Enable the custom domain only after checking fee allowances and successful tests. Keep the old site serving until cutover.
+- Download or record the entire current DNS zone and forwarding settings from Namecheap before changing anything. Check contact verification and auto-renew with the owner. Do not modify mail, unrelated hosts, or nameservers.
+- Add revisiontreecompany.com as the primary custom domain first. Check that Render includes www and redirects it to the apex. Follow the values Render shows during verification. As of review, https://render.com/docs/configure-namecheap-dns specifies one A record at @ pointing to 216.24.57.1 and a CNAME at www pointing to the assigned Render hostname without protocol or slash. Set a short TTL if available. Replace only the prior web targets. Check for conflicting redirects, ALIAS or IPv6 web records. Keep all MX, SPF, DKIM, DMARC, forwarding and unrelated TXT records. If restrictive CAA exists, follow the host's current certificate guidance.
+- Verify both domains in Render and wait for managed certificates. Confirm HTTP redirects to HTTPS, www redirects to apex and subpage paths survive. Run `python3 checks/live.py`. Retest contact and mail separately. After DNS convergence and a stable period, disable the alternate Render hostname if supported and remove legacy web bindings only after rollback access is secured. Avoid orphaned domain bindings.
+
+## Rollback, backups and recovery
+
+Keep a known-good tag after each verified release. Use the Render deploy history to roll back and revert the offending commit in Git before the next automatic deploy. Recheck live pages and delivery. For a failed DNS switch restore the exact pre-change web records from the saved zone while the previous host still serves the domain. Do not alter email records. Never point a domain to an unclaimed target.
+
+Store two private copies of the ZIP or Git bundle on separate owner-controlled media. After changes run `git bundle create revision-tree-company.bundle --all` outside the published directory, then `git bundle verify revision-tree-company.bundle`. Also save an owner-only copy of DNS, billing and script settings in a secure vault. Backups exclude credentials and visitor messages. Restore to a temporary folder quarterly and run the local tests.
+
+Use owner-controlled recovery email and multifactor authentication for Namecheap, GitHub, Render and Google. Store recovery codes offline. Grant collaborators narrowly scoped access and remove departed users. To recover, secure the recovery mailbox first, use each provider's account recovery, then review DNS, Git deploy permissions, script authorizations, forwarding and payment status. Rotate exposed credentials. Keep the registrar receipt for support.
+
+## Monitoring and maintenance
+
+- After go-live run checkSite once in the Google script, then add a 15-minute time trigger if desired. Confirm owner alert delivery by testing on a copy with a deliberately failing test URL. This checks HTML markers and HTTPS. It cannot prove that mail is delivered. A trigger is not active merely because code exists.
+- Weekly, review leads, spam, unresolved delivery failures, webmaster messages and service uptime. Check host usage and script quotas.
+- Monthly, test the form through to inbox, call and text links, menus, mobile layout and important URLs. Check Search Console indexing and the Business Profile. Remove obsolete inquiries consistent with records obligations.
+- Quarterly, restore the backup, verify TLS, update descriptions and approved photos, review access and rerun checks. Strip location metadata and remove faces, addresses and license plates before publishing project photos.
+- At least 45 days before domain expiry, verify billing method, contact verification, renewal amount and auto-renew. Check the renewal receipt and new registry expiry afterward.
+
+See operations/search.md for the organic search release procedure.

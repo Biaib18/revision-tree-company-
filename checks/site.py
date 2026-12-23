@@ -1,0 +1,60 @@
+"""Run with python3 checks/site.py from the repository root. Requires no packages."""
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit
+import xml.etree.ElementTree as ET
+import json
+import re
+
+root = Path('public')
+origin = 'https://revisiontreecompany.com'
+urls = [item.text for item in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]
+assert len(set(urls)) == len(urls) == 9
+assert (root/'robots.txt').read_text() == 'User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml\n'
+assert set(root.rglob('index.html')) == {root/url.removeprefix(origin+'/')/'index.html' for url in urls}
+class Parsed(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.raw = path.read_text()
+        self.tags = []
+        self.feed(self.raw)
+    def handle_starttag(self,tag,attrs):
+        self.tags.append((tag,dict(attrs)))
+    def find(self, element, **attrs):
+        return [d for tag,d in self.tags if tag==element and attrs.items()<=d.items()]
+
+pages = {url.removeprefix(origin):Parsed(root/url.removeprefix(origin+'/')/'index.html') for url in urls}
+titles,descs=set(),set()
+for path,page in pages.items():
+    assert len(page.find('h1')) == 1
+    assert not re.search(r'noindex|nofollow|chatgpt|openai',page.raw,re.I)
+    title = re.search('<title>(.+?)</title>',page.raw).group(1)
+    desc = page.find('meta',name='description')[0]['content']
+    assert title and desc and title not in titles and desc not in descs
+    titles.add(title)
+    descs.add(desc)
+    assert page.find('link',rel='canonical') == [{'rel':'canonical','href':origin+path}]
+    assert page.find('meta',property='og:url')[0]['content']==origin+path
+    assert page.find('a',href='tel:+15053010830')
+    ids=[d['id'] for tag,d in page.tags if 'id' in d]
+    assert len(set(ids))==len(ids)
+    graph=json.loads(re.search(r'<script type="application/ld\+json">(.+?)</script>',page.raw).group(1))['@graph']
+    assert graph[0]['telephone']=='+15053010830' and graph[0]['@type']=='LocalBusiness'
+    assert any(t['@type']=='Service' for t in graph)
+    for tag,d in page.tags:
+        if tag=='img':assert 'alt' in d
+        for attr in ('src','href'):
+            if attr not in d:continue
+            u=urlsplit(d[attr])
+            if u.scheme in ['tel','sms']:
+                assert u.path=='+15053010830'
+                continue
+            if d.get("rel")=="canonical":continue
+            assert not u.netloc and not u.scheme
+            dst = u.path or path
+            if dst not in pages:
+                assert (root/dst.lstrip('/')).is_file(),dst
+            if u.fragment:assert any(data.get('id')==u.fragment for _,data in pages[dst].tags),(path,d)
+for asset in re.findall(r'url\(/(.*?)\)',(root/'site.css').read_text()):
+    assert (root/asset).is_file()
+print('Verified sitemap, metadata, local assets, structured data, phone numbers, links and anchors for',len(pages),'pages')

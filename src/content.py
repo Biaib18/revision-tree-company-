@@ -1,0 +1,68 @@
+# slug, navigation label, heading, search description, lead, and customer questions
+services = {
+    "tree-removal": (
+        "Tree removal", "Tree removal in Albuquerque",
+        "Get a free tree removal estimate in Albuquerque or Rio Rancho. Discuss tight access, keeping firewood, hauling debris and adding stump grinding with Robert.",
+        "Taking down a tree is only part of the job. Decide what should leave the property and what you’d like to keep.",
+        [
+            ("Which tree needs to come down?", "Tell Robert where the tree stands and what’s nearby. A tree over a garage needs a different approach from one in an open yard. If there’s more than one tree, label them in your photos or describe them from the street."),
+            ("What happens to the wood?", "We cut the stump low. We can haul the branches and wood away, then rake and blow the work area. If you want to keep some wood, tell us where you’d like it left before we price the job."),
+            ("Planning to use the space again?", "A low stump can still get in the way of a path or planting bed. Ask for a separate grinding price so you can compare both options. If only a few branches are causing trouble, ask whether pruning would solve the problem.")
+        ]),
+    "tree-trimming": (
+        "Trimming and pruning", "Tree trimming in Albuquerque",
+        "Ask Revision Tree Company about pruning dead branches, thinning crowded growth and clearing roofs or paths in Albuquerque and Rio Rancho. Free estimates.",
+        "Show us what’s getting in the way, whether it’s a low limb over the driveway or branches brushing the roof.",
+        [
+            ("Clearance for roofs and walkways", "Tell us how you use the space under the tree. For a driveway, mention taller vehicles or trailers. For a roof, a picture from the ground showing the roofline and the canopy helps us see where the branches reach."),
+            ("Deadwood and crowded branches", "Point out broken limbs or areas where branches rub together. We’ll discuss which cuts address the problem and how much shade you want to keep. A photo of the whole crown is more helpful than a close-up alone."),
+            ("When to call instead of texting", "If a limb has split and is hanging over an entrance or a parked vehicle, stay clear and call for emergency service. Never climb up to inspect damage or move a branch near a wire.")
+        ]),
+    "stump-grinding": (
+        "Stump grinding", "Stump grinding in Albuquerque",
+        "Request a stump grinding estimate for a new or existing stump in Albuquerque, Rio Rancho or the East Mountains. Find out how access and utilities affect the job.",
+        "We can grind an old stump or quote grinding alongside a tree removal. A few measurements help us plan equipment access.",
+        [
+            ("Start with the stump", "If the area is safe, measure across the widest part at ground level. Count any additional stumps and tell us if roots extend into a walkway or planting bed. A wide photo gives us a sense of the space around each one."),
+            ("Check the route into the yard", "Note your narrowest gate opening, steps, slopes and tight turns. Tell Robert about irrigation lines, buried pet fences or nearby utilities. We confirm access and utility clearance before grinding."),
+            ("What stays in the ground?", "Grinding breaks up the stump below the surface. Roots can remain beyond the area we grind. Tell us if you plan to pave, replant or put up a fence so we can discuss depth and what to do with the chips.")
+        ]),
+    "emergency-tree-service": (
+        "Emergency tree service", "Emergency tree service in Albuquerque",
+        "Call Robert at 505-301-0830 for 24/7 emergency tree service in Albuquerque and nearby communities. Stay clear of broken limbs and downed lines. Emergency rates apply.",
+        "For a fallen tree, split trunk or hanging branch, call Robert directly, day or night. Emergency rates apply.",
+        [
+            ("Is anyone in immediate danger?", "Call 911 for injuries, fire or immediate danger. If a tree touches a power line or a wire is down, keep everyone well away and call the electric utility. Treat every wire as live."),
+            ("While you wait", "Keep children, pets and vehicles out of the area. Use another entrance if a limb is hanging over a doorway. Avoid pulling on branches or cutting a fallen tree. Broken wood can shift suddenly."),
+            ("What to tell Robert", "Give the street and nearest cross street, what the tree hit, and whether a road, driveway or exit is blocked. Mention any wires. We’ll discuss availability and rates on the call. Don’t go closer for photos.")
+        ])
+}
+areas = {
+    "albuquerque": (
+        "Albuquerque", "Tree service in Albuquerque",
+        "Call Albuquerque-based Revision Tree Company for removal, pruning, stump grinding and storm cleanup in Albuquerque, including Four Hills. Free estimates.",
+        "Based in Albuquerque, we help homeowners clear branches from roofs, remove unwanted trees and make room for new landscaping.",
+        [
+            ("Working around your home", "For a backyard tree, show the route from the street to the yard. A side gate, courtyard wall or carport can change how we bring equipment in and take debris out. Tell Robert if the tree also extends over a neighbor’s property."),
+            ("Four Hills and the foothills", "On a sloped lot, a photo taken from the driveway can show how the tree sits above or below the house. Mention retaining walls, rock beds and steps so we can plan a way to reach it."),
+            ("Arranging an estimate", "Send your neighborhood, the number of trees and a short description. If you’ll be away, tell us how to identify the right tree. Arrange access by phone instead of sending a gate code through the form.")
+        ]),
+    "rio-rancho": (
+        "Rio Rancho", "Tree service in Rio Rancho",
+        "Get a free quote for tree removal, trimming or stump grinding in Rio Rancho, NM. Discuss debris pickup, side-yard access and storm damage with Robert.",
+        "From a single stump by the driveway to a backyard tree leaning over a wall, we’ll help you work out what needs attention.",
+        [
+            ("Planning a Rio Rancho visit", "Give us your nearest major cross streets and say whether the tree is in the front, side or back yard. If a block wall separates the yard from an open lot, let us know which entrance we have permission to use."),
+            ("Removing a tree in a landscaped yard", "Point out gravel beds, drip lines and any plants you want us to protect. If you’re replacing the tree, ask us to price stump grinding alongside removal and explain where you plan to plant."),
+            ("Clearing up after wind damage", "If a broken limb is still hanging, call and stay clear. For loose branches already on the ground away from wires, a wide photo of the pile and its distance from the driveway helps us estimate the cleanup.")
+        ]),
+    "service-area": (
+        "Service area", "Where we work in New Mexico",
+        "Revision Tree Company serves Albuquerque, Four Hills, Rio Rancho, Bernalillo, Tijeras, Edgewood and Santa Fe. Check availability for tree care at your property.",
+        "Tell Robert your community and the nearest cross streets so we can plan a visit from Albuquerque.",
+        [
+            ("Albuquerque and Rio Rancho", "We work throughout Albuquerque, including Four Hills, and in Rio Rancho. When you contact us about a tree near a boundary wall, describe which side the trunk is on and where we can access the yard."),
+            ("Tijeras and Edgewood", "For East Mountains properties, mention any steep sections, unpaved approaches or narrow turns on the driveway. If you want to keep wood on the property, tell us where we can leave it."),
+            ("Bernalillo and Santa Fe", "Call ahead to confirm the next available visit. If several trees need attention, list the work for each one so Robert can review them together. For other locations, text your community to check coverage.")
+        ])
+}

@@ -1,0 +1,56 @@
+'use strict';
+const form = document.querySelector('form');
+form.hidden = false;
+const select = form.elements.job;
+const draft = document.querySelector('#draft');
+const feedback = document.querySelector('#feedback');
+const clearDraft = () => {
+  draft.hidden = true;
+  draft.value = '';
+  feedback.textContent = '';
+};
+document.querySelectorAll('[data-estimate]').forEach(link => {
+  link.addEventListener('click', () => {
+    if (link.dataset.estimate) select.value = link.dataset.estimate;
+    clearDraft();
+    select.focus({preventScroll: true});
+  });
+});
+form.addEventListener('input', clearDraft);
+if (!form.elements.callback) form.addEventListener('submit', event => event.preventDefault());
+function message() {
+  const data = new FormData(form);
+  return ('Hi Robert, could I get a free estimate for ' + data.get('job').toLowerCase() +
+    ' in ' + data.get('area').trim() + '? ' + data.get('notes').trim()).trim();
+}
+document.querySelector('#text').addEventListener('click', () => {
+  if (!form.elements.area.reportValidity() || !form.elements.notes.reportValidity()) return;
+  feedback.textContent = 'If your messaging app didn’t open, copy your request or call Robert.';
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  location.href = 'sms:+15053010830' + (ios ? '&' : '?') + 'body=' + encodeURIComponent(message());
+});
+document.querySelector('#copy').addEventListener('click', async () => {
+  if (!form.elements.area.reportValidity() || !form.elements.notes.reportValidity()) return;
+  const text = message();
+  try {
+    await navigator.clipboard.writeText(text);
+    feedback.textContent = 'Copied. Text your request to 505-301-0830.';
+  } catch {
+    draft.value = text;
+    draft.hidden = false;
+    draft.select();
+    feedback.textContent = 'Copy the text below and send it to 505-301-0830.';
+  }
+});
+if ('IntersectionObserver' in window) {
+  const visible = new Set();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    document.querySelector('.mobile').hidden = visible.size > 0;
+  });
+  document.querySelectorAll('.hero,footer,#request').forEach(el => observer.observe(el));
+}

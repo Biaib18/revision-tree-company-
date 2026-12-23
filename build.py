@@ -1,0 +1,158 @@
+"""Rebuild the static website from source. Requires Python 3.9+ only."""
+import html
+import json
+import os
+import re
+from pathlib import Path
+from src.content import services, areas
+
+root = Path(__file__).resolve().parent
+out = root / "public"
+base = "https://revisiontreecompany.com/"
+contact = os.environ.get("ESTIMATE_ENDPOINT", "")
+if contact and not re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]{20,}/exec", contact):
+    raise ValueError("Expected a public Apps Script web app /exec URL")
+esc = html.escape
+phone = 'tel:+15053010830'
+company = "Revision Tree Company"
+locations = ["Albuquerque", "Four Hills", "Rio Rancho", "Bernalillo", "Tijeras", "Edgewood", "Santa Fe"]
+pages = {**services, **areas}
+business = {"@type":"LocalBusiness", "@id":base+"#business", "name":company,
+            "legalName":company+" LLC", "telephone":"+15053010830", "url":base,
+            "logo":base+"pine.svg", "image":base+"sandia.webp",
+            "areaServed":[place+", NM" for place in locations]}
+def read(file):
+    return (root / "src" / file).read_text(encoding="utf-8").strip()
+
+def page_url(slug):
+    return base + (slug + "/" if slug else "")
+
+def service(slug):
+    return {"@type":"Service", "@id":page_url(slug)+"#service",
+            "name":pages[slug][0], "serviceType":pages[slug][0], "url":page_url(slug),
+            "description":pages[slug][2], "areaServed":business["areaServed"],
+            "provider":{"@id":business["@id"]}}
+
+def metadata(slug, title, description):
+    url = page_url(slug)
+    graph = [business, {"@type":"WebPage", "url":url, "name":title,
+                        "description":description, "about":{"@id": business["@id"]}}]
+    graph.extend(service(key) for key in ([slug] if slug in services else services))
+    schema = json.dumps({"@context":"https://schema.org", "@graph":graph}, ensure_ascii=False)
+    t, d = esc(title), esc(description)
+    return f'''<title>{t}</title>
+<meta name="description" content="{d}">
+<link rel="canonical" href="{url}">
+<meta property="og:title" content="{t}">
+<meta property="og:description" content="{d}">
+<meta property="og:url" content="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{company}">
+<meta property="og:image" content="{base}sandia.webp">
+<meta property="og:image:width" content="2172">
+<meta property="og:image:height" content="724">
+<meta property="og:image:alt" content="Illustration of the Sandia Mountains at sunset, framed by pine trees">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{schema}</script>'''
+
+def request_form(job):
+    markup = read("estimate.html")
+    fields = submit = ""
+    if contact:
+        fields = '''<label>Callback number for web requests<input type="tel" name="callback" required autocomplete="tel" maxlength="24" pattern="[+0-9() .\\-]{7,24}"></label>
+<label hidden>Leave blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label>'''
+        submit = '<button class="btn gold" type="submit">Request a callback</button>'
+    else:
+        markup = markup.replace('<form ', '<form hidden ').replace('</form>', '''</form>
+<noscript><p><a href="sms:+15053010830">Text Robert</a> or call <a href="tel:+15053010830">505-301-0830</a> with your location and the work you need.</p></noscript>''')
+    markup = markup.replace("<!--CALLBACK-->", fields).replace("<!--SUBMIT-->",submit)
+    markup = markup.replace("<!--ACTION-->",contact or "#request")
+    return markup.replace("<option>"+job+"</option>", "<option selected>"+job+"</option>")
+
+def links(items):
+    return " ".join(f'<a href="/{k}/">{v[0]}</a>' for k,v in items.items())
+
+def hero(slug):
+    home = not slug
+    emergency = slug == "emergency-tree-service"
+    job = pages[slug][0] if slug in services and not emergency else ""
+    title = "Revision<br>Tree Company" if home else pages[slug][1]
+    intro = ("Tree removal, pruning and stump grinding in Albuquerque, Rio Rancho and the East Mountains."
+             if home else pages[slug][3])
+    label = "Albuquerque, New Mexico" if home else ("24/7 storm response" if emergency else "Revision Tree Company")
+    label_estimate = "Get a Free Estimate" if contact else "Text for a Free Estimate"
+    actions = f'''<a class="btn gold" href="#request" data-estimate="{job}"><svg aria-hidden="true"><use href="#msg"/></svg>{label_estimate}</a>
+<a class="btn outline" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>Call Robert</a>'''
+    help_line = '<p class="help">Storm damage? <a href="/emergency-tree-service/">24/7 emergency tree service</a>. Emergency rates apply.</p>'
+    if emergency:
+        actions = f'<a class="btn gold" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>Call 505-301-0830</a>'
+        help_line = '<p class="help">Immediate danger? Call 911 and stay clear of fallen wires.</p>'
+    return f'''<section class="hero {'home' if home else 'sub'}"><div class="wrap"><div class="label">{label}</div>
+<h1>{title}</h1><p>{intro}</p><div class="actions">{actions}</div>
+{help_line}</div></section>'''
+
+cards = re.sub(r'<button class="estimate"(.*?)</button>', r'<a class="estimate" href="#request"\1</a>', read("cards.html"))
+home_text = f'''<section id="services" class="wrap block"><div class="label">Our services</div><h2>Tree care for your property</h2>
+<div class="grid">{cards}</div></section>
+<section class="area block" id="area"><div class="wrap split"><div><div class="label">Service area</div><h2>Based in Albuquerque</h2></div>
+<div><p>We work in <a href="/albuquerque/">Albuquerque</a>, including Four Hills, and serve <a href="/rio-rancho/">Rio Rancho</a>, Bernalillo, Tijeras, Edgewood and Santa Fe.</p>
+<a class="more" href="/service-area/">Check your service area →</a></div></div></section>
+<section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
+<a class="btn" href="#request" data-estimate="">Request an Estimate</a></div><div>{read("faq.html")}</div></section>'''
+
+def details(slug):
+    return '<div class="wrap block advice">' + "".join(
+        f'<section class="split"><h2>{esc(head)}</h2><p>{esc(body)}</p></section>'
+        for head,body in pages[slug][4]) + '</div>'
+
+def write_page(slug):
+    job = pages[slug][0] if slug in services else ""
+    if not slug:
+        title = "Albuquerque Tree Removal & Trimming | "+company
+        description = "Call or text Robert at 505-301-0830 for a free tree removal, pruning or stump grinding estimate in Albuquerque, Rio Rancho and surrounding New Mexico communities."
+        content = hero(slug) + home_text
+    elif slug == "privacy":
+        title = "Privacy policy | "+company
+        description = "How Revision Tree Company LLC handles estimate inquiries, phone numbers, service locations and tree photos, and how to contact us about your information."
+        web = ("<h2>Online callback requests</h2><p>When you choose Request a callback, Google Apps Script processes your job, area, callback number and notes and sends them to our company inbox. We use short-lived spam counters. No photo upload is required.</p>" if contact else "")
+        content = '<article class="wrap policy block">' + read("privacy.html").replace("<!--WEB-->",web) + '</article>'
+    else:
+        title = pages[slug][1] + " | " + company
+        description = pages[slug][2]
+        content = hero(slug) + details(slug)
+    form = request_form(job) if slug!="privacy" else ""
+    script = '<script src="/site.js" defer></script>' if form else ""
+    mobile = f'''<div class="mobile" hidden><a class="btn outline" href="{phone}">Call Robert</a><a class="btn gold" href="#request">Free estimate</a></div>''' if form else ""
+    preloads = '''<link rel="preload" href="/sandia.webp" as="image" media="(min-width:851px)" fetchpriority="high">
+<link rel="preload" href="/sandia-small.webp" as="image" media="(max-width:850px)" fetchpriority="high">''' if form else ""
+    html_doc = f'''<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#541d2a">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+{metadata(slug,title,description)}
+{preloads}
+<link rel="icon" href="/pine.svg"><link rel="stylesheet" href="/site.css">{script}
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+{read("icons.html")}
+<header><a class="brand" href="/"><img width="52" height="52" src="/pine.svg" alt=""><span>REVISION<small>TREE COMPANY</small></span></a>
+<nav aria-label="Main"><a href="/#services">Services</a><a href="/service-area/">Service Area</a><a href="/#faq">FAQs</a><a href="/emergency-tree-service/">Emergency</a></nav>
+<a class="btn" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>505-301-0830</a></header>
+<main id="main">{content}{form}</main>
+<footer><div class="wrap"><div><strong>Revision Tree Company LLC</strong><br>Albuquerque, NM<br><a href="{phone}">505-301-0830</a> · <a href="sms:+15053010830">Text Robert</a></div>
+<div>{links(services)}</div><div>{links(areas)} <a href="/privacy/">Privacy policy</a></div></div></footer>
+{mobile}
+</body></html>
+'''
+    dest = out / slug
+    dest.mkdir(exist_ok=True)
+    (dest / "index.html").write_text(html_doc, encoding="utf-8")
+
+slugs = ["", *pages, "privacy"]
+for slug in slugs:
+    write_page(slug)
+(out/"robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: "+base+"sitemap.xml\n")
+urls = "\n".join(f"  <url><loc>{page_url(slug)}</loc></url>" for slug in slugs)
+(out/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls+'\n</urlset>\n')
+print(f"Built {len(slugs)} pages. Callback form enabled: {bool(contact)}")
