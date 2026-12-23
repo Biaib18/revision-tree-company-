@@ -9,6 +9,9 @@ from src.content import services, areas
 root = Path(__file__).resolve().parent
 out = root / "public"
 base = "https://revisiontreecompany.com/"
+google_proof = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
+if google_proof and not re.fullmatch(r"[A-Za-z0-9_-]{10,256}", google_proof):
+    raise ValueError("Use the content value from Google's HTML verification tag")
 contact = os.environ.get("ESTIMATE_ENDPOINT", "")
 if contact and not re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]{20,}/exec", contact):
     raise ValueError("Expected a public Apps Script web app /exec URL")
@@ -40,7 +43,8 @@ def metadata(slug, title, description):
     graph.extend(service(key) for key in ([slug] if slug in services else services))
     schema = json.dumps({"@context":"https://schema.org", "@graph":graph}, ensure_ascii=False)
     t, d = esc(title), esc(description)
-    return f'''<title>{t}</title>
+    proof = f'<meta name="google-site-verification" content="{google_proof}">' if google_proof and not slug else ""
+    return f'''<title>{t}</title>{proof}
 <meta name="description" content="{d}">
 <link rel="canonical" href="{url}">
 <meta property="og:title" content="{t}">
@@ -128,6 +132,7 @@ def write_page(slug):
     html_doc = f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://script.google.com https://script.googleusercontent.com; connect-src 'none'">
 <meta name="theme-color" content="#541d2a">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 {metadata(slug,title,description)}

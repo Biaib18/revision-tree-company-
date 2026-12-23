@@ -27,6 +27,8 @@ pages = {url.removeprefix(origin):Parsed(root/url.removeprefix(origin+'/')/'inde
 titles,descs=set(),set()
 for path,page in pages.items():
     assert len(page.find('h1')) == 1
+    policy=page.find('meta',**{'http-equiv':'Content-Security-Policy'})[0]['content']
+    assert "base-uri 'none'" in policy and "default-src 'self'" in policy
     assert not re.search(r'noindex|nofollow|chatgpt|openai',page.raw,re.I)
     title = re.search('<title>(.+?)</title>',page.raw).group(1)
     desc = page.find('meta',name='description')[0]['content']
