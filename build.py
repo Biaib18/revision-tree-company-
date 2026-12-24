@@ -111,9 +111,14 @@ def community():
         n=item['rating']
         if item.get('cleared') is not True or type(n)!=int or not 1<=n<=5:
             raise ValueError('Check review permission and rating')
-        source = {'Text message':'Text message'}[item['source']]
-        reviews.append(f"""<article><strong>{n}/5 {'★'*n}</strong><blockquote>{esc(item['body'])}</blockquote>
-<p>{esc(item['display'])} · {esc(item['date'])} · {source}</p></article>""")
+        proof = item.get('screenshot')
+        if proof and (not re.fullmatch(r'projects/review-[a-z]+[.]webp', proof) or not (out/proof).is_file()):
+            raise ValueError('Missing reviewed screenshot')
+        evidence = (f'<a class="proof" href="/{proof}" target="_blank" rel="noopener">View review screenshot<span aria-hidden="true"> ↗</span></a>'
+                    if proof else 'Text message')
+        reviews.append(f"""<article><strong aria-label="{n} out of 5 stars">{'★'*n}</strong>
+<blockquote>“{esc(item['body'])}”</blockquote>
+<p>{esc(item['display'])} · {esc(item['date'])}</p>{evidence}</article>""")
     stars=''.join(f'<label><input type="radio" name="rating" value="{n}" required><span>{n} ★</span></label>' for n in range(1,6))
     return (read('reviews.html').replace('ENDPOINT',endpoint).replace('STARS',stars)
             .replace('GALLERY',''.join(photos)).replace('IMPORTED',''.join(reviews))
@@ -122,7 +127,7 @@ def community():
 cards = re.sub(r'<button class="estimate"(.*?)</button>', r'<a class="estimate" href="#request"\1</a>', read("cards.html"))
 home_text = f'''<section id="services" class="wrap block"><div class="label">Our services</div><h2>Tree care for your property</h2>
 <div class="grid">{cards}</div></section>
-<section class="area block" id="area"><div class="wrap split"><div><div class="label">Service area</div><h2>Based in Albuquerque</h2></div>
+<!--WORK--><section class="area block" id="area"><div class="wrap split"><div><div class="label">Service area</div><h2>Based in Albuquerque</h2></div>
 <div><p>We work in <a href="/albuquerque/">Albuquerque</a>, including Four Hills, and serve <a href="/rio-rancho/">Rio Rancho</a>, Bernalillo, Tijeras, Edgewood and Santa Fe.</p>
 <a class="more" href="/service-area/">Check your service area →</a><br><a class="more" href="#reviews">Read or leave a review →</a></div></div></section>
 <section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
@@ -138,7 +143,7 @@ def write_page(slug):
     if not slug:
         title = "Albuquerque Tree Removal & Trimming | "+company
         description = "Call or text Robert at 505-301-0830 for a free tree removal, pruning or stump grinding estimate in Albuquerque, Rio Rancho and surrounding New Mexico communities."
-        content = hero(slug) + home_text + community()
+        content = hero(slug) + home_text.replace('<!--WORK-->',community())
     elif slug == "privacy":
         title = "Privacy policy | "+company
         description = "How Revision Tree Company LLC handles estimate inquiries, phone numbers, service locations and tree photos, and how to contact us about your information."
@@ -149,12 +154,17 @@ def write_page(slug):
         description = pages[slug][2]
         content = hero(slug) + details(slug)
         if slug in ('tree-removal', 'tree-trimming'):
-            content += """<section class="wrap site-photo">
-<img width="450" height="600" loading="lazy" decoding="async" src="/projects/evergreen.jpg"
- alt="Evergreen growing beside a backyard wall and fence">
-<div><div class="label">Planning your estimate</div><h2>Is the tree close to a wall?</h2>
+            image, caption = (('roof','Tree removal beside a roofline') if slug == 'tree-removal'
+                              else ('canopy','Backyard canopy before and after pruning'))
+            content += f"""<section class="wrap site-photo">
+<img width="1200" height="900" loading="lazy" decoding="async" src="/projects/{image}.webp"
+ alt="{caption}">
+<div><div class="label">Planning your estimate</div><h2>What’s close to the tree?</h2>
 <p>A photo from across the yard helps us see the space between branches, fences and nearby buildings. If it’s safe, include a second photo of the gate or path into the yard.</p>
 <a class="estimate" href="#request">Request a free estimate</a></div></section>"""
+    if slug in ('stump-grinding','emergency-tree-service','albuquerque','rio-rancho','service-area'):
+        content += """<section class="wrap site-photo"><img width="450" height="600" loading="lazy" src="/projects/evergreen.jpg" alt="Backyard evergreen beside a block wall">
+<div><div class="label">Site access</div><h2>Tell us about tight spaces</h2><p>Let Robert know about gates, walls and overhead wires when you call. Stay clear of damaged trees and power lines.</p><a class="estimate" href="/#projects">See before and after photos</a></div></section>"""
     form = request_form(job) if slug!="privacy" else ""
     script = '<script src="/site.js" defer></script>' if form else ""
     if not slug:
@@ -175,7 +185,7 @@ def write_page(slug):
 <a class="skip" href="#main">Skip to content</a>
 {read("icons.html")}
 <header><a class="brand" href="/"><img width="52" height="52" src="/pine.svg" alt=""><span>REVISION<small>TREE COMPANY</small></span></a>
-<nav aria-label="Main"><a href="/#services">Services</a><a href="/service-area/">Service Area</a><a href="/#faq">FAQs</a><a href="/emergency-tree-service/">Emergency</a></nav>
+<nav aria-label="Main"><a href="/#services">Services</a><a href="/service-area/">Service Area</a><a href="/#projects">Projects</a><a href="/#reviews">Reviews</a><a href="/emergency-tree-service/">Emergency</a></nav>
 <a class="btn" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>505-301-0830</a></header>
 <main id="main">{content}{form}</main>
 <footer><div class="wrap"><div><strong>Revision Tree Company LLC</strong><br>Albuquerque, NM<br><a href="{phone}">505-301-0830</a> · <a href="sms:+15053010830">Text Robert</a></div>

@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const get = id => document.getElementById(id);
-  const form = get('review-form'), endpoint = get('reviews').dataset.endpoint;
+  const form = get('review-form'), endpoint = get('community').dataset.endpoint;
   const result = get('review-result'), send = form.querySelector('button');
   const gallery = get('projects'), grid = gallery.querySelector('.projects'), dialog = get('viewer');
   dialog.querySelector('p').before(document.createElement('img'));

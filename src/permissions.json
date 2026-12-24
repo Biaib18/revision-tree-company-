@@ -1,10 +1,84 @@
 {
   "projects": [
     {
+      "file": "projects/roof.webp",
+      "caption": "Tree removal beside a roofline",
+      "cleared": true
+    },
+    {
+      "file": "projects/canopy.webp",
+      "caption": "Clearing dead branches from a backyard tree",
+      "cleared": true
+    },
+    {
+      "file": "projects/fence.webp",
+      "caption": "Debris removal along a narrow fence line",
+      "cleared": true
+    },
+    {
+      "file": "projects/entry.webp",
+      "caption": "Clearing shrubs from a front walkway",
+      "cleared": true
+    },
+    {
+      "file": "projects/sideyard.webp",
+      "caption": "Tree removal in a side yard",
+      "cleared": true
+    },
+    {
       "file": "projects/evergreen.jpg",
-      "cleared": true,
-      "caption": "Backyard evergreen beside a block wall and fence"
+      "caption": "An evergreen beside a backyard wall",
+      "cleared": true
     }
   ],
-  "reviews": []
+  "reviews": [
+    {
+      "cleared": true,
+      "rating": 5,
+      "display": "Leilani",
+      "date": "November 2025",
+      "body": "They were very efficient and cut the tree down quickly but safely. They left the driveway cleaner than they found it, and were very courteous.",
+      "screenshot": "projects/review-driveway.webp"
+    },
+    {
+      "cleared": true,
+      "rating": 5,
+      "display": "Kelly",
+      "date": "November 2024",
+      "body": "Robert and his crew were incredibly professional, Courteous and timely in getting our giant Cottonwood pruned.",
+      "screenshot": "projects/review-cottonwood.webp"
+    },
+    {
+      "cleared": true,
+      "rating": 5,
+      "display": "Liz",
+      "date": "March 2025",
+      "body": "He communicated great from start to finish. They had the task to cut the rest of a large tree stump down and take all of the branches and trunk. They completed the job quickly and did a great job.",
+      "screenshot": "projects/review-stump.webp"
+    },
+    {
+      "cleared": true,
+      "rating": 5,
+      "display": "Bridget",
+      "date": "May 2026",
+      "body": "Excellent work removed a HUGE prickly pear cacti at our new house. Super responsive and professional.",
+      "screenshot": "projects/review-cactus.webp"
+    },
+    {
+      "cleared": true,
+      "rating": 5,
+      "display": "Michael",
+      "date": "October 2024",
+      "body": "Good natured and hard working. I would recommend him to service trees and other maintenance duties.",
+      "screenshot": "projects/review-trees.webp"
+    },
+    {
+      "cleared": true,
+      "rating": 5,
+      "display": "Debbie",
+      "date": "September 2024",
+      "body": "At the house when he said he would be. Loaded all the tumbleweeds in the back of his truck, and even swept up. Nice job!!",
+      "screenshot": "projects/review-cleanup.webp"
+    }
+  ]
 }
