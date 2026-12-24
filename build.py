@@ -106,7 +106,7 @@ def community():
         if item.get('cleared') is not True or not re.fullmatch(r"projects/[\w-]+\.(jpg|webp|png)",path) or not (out/path).is_file():
             raise ValueError("Check photo permission, privacy and path")
         alt=esc(item['caption'])
-        photos.append(f'<button type="button"><img loading="lazy" src="/{path}" alt="{alt}"><span>{alt}</span></button>')
+        photos.append(f'<button type="button"><img loading="lazy" decoding="async" src="/{path}" alt="{alt}"><span>{alt}</span></button>')
     for item in data['reviews']:
         n=item['rating']
         if item.get('cleared') is not True or type(n)!=int or not 1<=n<=5:
@@ -148,6 +148,13 @@ def write_page(slug):
         title = pages[slug][1] + " | " + company
         description = pages[slug][2]
         content = hero(slug) + details(slug)
+        if slug in ('tree-removal', 'tree-trimming'):
+            content += """<section class="wrap site-photo">
+<img width="450" height="600" loading="lazy" decoding="async" src="/projects/evergreen.jpg"
+ alt="Evergreen growing beside a backyard wall and fence">
+<div><div class="label">Planning your estimate</div><h2>Is the tree close to a wall?</h2>
+<p>A photo from across the yard helps us see the space between branches, fences and nearby buildings. If it’s safe, include a second photo of the gate or path into the yard.</p>
+<a class="estimate" href="#request">Request a free estimate</a></div></section>"""
     form = request_form(job) if slug!="privacy" else ""
     script = '<script src="/site.js" defer></script>' if form else ""
     if not slug:

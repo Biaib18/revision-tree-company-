@@ -1,1 +1,10 @@
-{"projects":[],"reviews":[]}
+{
+  "projects": [
+    {
+      "file": "projects/evergreen.jpg",
+      "cleared": true,
+      "caption": "Backyard evergreen beside a block wall and fence"
+    }
+  ],
+  "reviews": []
+}
