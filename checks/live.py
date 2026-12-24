@@ -26,7 +26,11 @@ def check_url(url):
         require('tel:+15053010830' in body,url+' missing phone')
         require('id="request"' in body or url==base+'privacy/',url+' missing request section')
         if url==base:
-            require('name="callback"' in body,'Callback form not enabled')
+            if '--email-draft' in sys.argv:
+                require('id="email"' in body and 'mailto:fbm.robert@gmail.com' in body,'Email draft missing')
+                print('Testing email drafts only. Automatic callback delivery unverified.')
+            else:
+                require('name="callback"' in body,'Callback form not enabled')
             for h in ('Content-Security-Policy','Strict-Transport-Security','X-Content-Type-Options','X-Frame-Options','Referrer-Policy','Permissions-Policy'):
                 require(h in headers,'Missing '+h)
     except Exception as e: errors.append(url+' '+str(e))
@@ -40,7 +44,7 @@ try:
 except HTTPError as e: require(e.code==404,'Expected 404 got '+str(e.code))
 for filename in ('robots.txt','sitemap.xml'):
     require(get(base+filename)[2].strip()==(Path('public')/filename).read_text().strip(),'Deployed '+filename+' differs from release')
-urls=[e.text for e in ET.parse('public/sitemap.xml').findall('.//{*}loc')]
+urls=[e.text for e in ET.parse('public/sitemap.xml').findall('./{*}url/{*}loc')]
 for url in urls:
     if not url.startswith(base):raise ValueError(url)
     check_url(url)

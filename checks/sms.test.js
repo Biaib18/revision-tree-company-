@@ -10,6 +10,11 @@ for (const userAgent of ['iPhone','Android']) {
     querySelectorAll:()=>[],querySelector:key=>key==='#request form'?form:{addEventListener:(type,fn)=>listeners[key]=fn}
   }, FormData:class{get(name){return {job:'Tree removal',area:'Four Hills',notes:'[TEST] A & B'}[name]}}};
   vm.runInNewContext(fs.readFileSync('public/site.js','utf8'),context);
+  listeners['#email']();
+  const email = new URL(context.location.href);
+  assert.equal(email.protocol,'mailto:');
+  assert.equal(email.pathname,'fbm.robert@gmail.com');
+  assert.equal(email.searchParams.get('body'),'Hi Robert, could I get a free estimate for tree removal in Four Hills? [TEST] A & B');
   listeners['#text']();
   const delimiter=userAgent==='iPhone'?'&':'?';
   assert.equal(context.location.href,'sms:+15053010830'+delimiter+'body='+encodeURIComponent('Hi Robert, could I get a free estimate for tree removal in Four Hills? [TEST] A & B'));

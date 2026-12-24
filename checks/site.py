@@ -8,10 +8,17 @@ import re
 
 root = Path('public')
 origin = 'https://revisiontreecompany.com'
-urls = [item.text for item in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]
+urls = [item.text for item in ET.parse(root/'sitemap.xml').findall('./{*}url/{*}loc')]
 assert len(set(urls)) == len(urls) == 9
 assert (root/'robots.txt').read_text() == 'User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml\n'
 assert set(root.rglob('index.html')) == {root/url.removeprefix(origin+'/')/'index.html' for url in urls}
+images = [node.text for node in ET.parse(root/'sitemap.xml').findall(
+    './{*}url/{*}image/{http://www.google.com/schemas/sitemap-image/1.1}loc')]
+projects = json.loads(Path('src/permissions.json').read_text())['projects']
+assert set(images) == {origin+'/'+photo['file'] for project in projects
+                       if project['cleared'] for photo in project['photos']}
+assert len(images) == len(set(images)) == 27
+assert all((root/url.removeprefix(origin+'/')).is_file() for url in images)
 class Parsed(HTMLParser):
     def __init__(self, path):
         super().__init__()
@@ -48,6 +55,9 @@ for path,page in pages.items():
         for attr in ('src','href'):
             if attr not in d:continue
             u=urlsplit(d[attr])
+            if u.scheme=="mailto":
+                assert d[attr]=="mailto:fbm.robert@gmail.com"
+                continue
             if u.scheme in ['tel','sms']:
                 assert u.path=='+15053010830'
                 continue

@@ -23,6 +23,13 @@ function message() {
   return ('Hi Robert, could I get a free estimate for ' + data.get('job').toLowerCase() +
     ' in ' + data.get('area').trim() + '? ' + data.get('notes').trim()).trim();
 }
+document.querySelector('#email').addEventListener('click', () => {
+  if (!form.elements.area.reportValidity() || !form.elements.notes.reportValidity()) return;
+  const subject = 'Revision Tree Company | Estimate request';
+  feedback.textContent = 'Press Send in your email app. If it did not open, copy your request and email Robert.';
+  location.href = 'mailto:fbm.robert@gmail.com?subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(message());
+});
 document.querySelector('#text').addEventListener('click', () => {
   if (!form.elements.area.reportValidity() || !form.elements.notes.reportValidity()) return;
   feedback.textContent = 'If your messaging app didn’t open, copy your request or call Robert.';

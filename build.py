@@ -21,7 +21,7 @@ company = "Revision Tree Company"
 locations = ["Albuquerque", "Four Hills", "Rio Rancho", "Bernalillo", "Tijeras", "Edgewood", "Santa Fe"]
 pages = {**services, **areas}
 business = {"@type":"LocalBusiness", "@id":base+"#business", "name":company,
-            "legalName":"SHMURDAA LLC", "alternateName":"SHMURDAA LLC d/b/a Revision Tree Company", "telephone":"+15053010830", "url":base,
+            "legalName":"SHMURDAA LLC", "alternateName":"SHMURDAA LLC d/b/a Revision Tree Company", "telephone":"+15053010830", "email":"fbm.robert@gmail.com", "url":base,
             "logo":base+"pine.svg", "image":base+"sandia.webp",
             "areaServed":[place+", NM" for place in locations]}
 def read(file):
@@ -73,12 +73,12 @@ def request_form(job):
     markup = read("estimate.html")
     fields = submit = ""
     if contact:
-        fields = '''<label>Callback number for web requests<input type="tel" name="callback" required autocomplete="tel" maxlength="24" pattern="[+0-9() .\\-]{7,24}"></label>
+        fields = '''<label>Callback number for web requests<input type="tel" name="callback" required autocomplete="tel" maxlength="24" pattern="[+0-9\\(\\) .\\-]{7,24}"></label>
 <label hidden>Leave blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label>'''
         submit = '<button class="btn gold" type="submit">Request a callback</button>'
     else:
         markup = markup.replace('<form ', '<form hidden ').replace('</form>', '''</form>
-<noscript><p><a href="sms:+15053010830">Text Robert</a> or call <a href="tel:+15053010830">505-301-0830</a> with your location and the work you need.</p></noscript>''')
+<noscript><p><a href="sms:+15053010830">Text Robert</a> or call <a href="tel:+15053010830">505-301-0830</a> or email <a href="mailto:fbm.robert@gmail.com">fbm.robert@gmail.com</a> with your location and the work you need.</p></noscript>''')
     markup = markup.replace("<!--CALLBACK-->", fields).replace("<!--SUBMIT-->",submit)
     markup = markup.replace("<!--ACTION-->",contact or "#request")
     return markup.replace("<option>"+job+"</option>", "<option selected>"+job+"</option>")
@@ -232,6 +232,11 @@ slugs = ["", *pages, "privacy"]
 for slug in slugs:
     write_page(slug)
 (out/"robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: "+base+"sitemap.xml\n")
-urls = "\n".join(f"  <url><loc>{page_url(slug)}</loc></url>" for slug in slugs)
-(out/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls+'\n</urlset>\n')
+# Only cleared work photos are intended for image discovery.
+work = [photo["file"] for project in json.loads(read("permissions.json"))["projects"]
+        if project["cleared"] for photo in project["photos"]]
+images = "".join(f"<image:image><image:loc>{esc(base+path)}</image:loc></image:image>"
+                 for path in dict.fromkeys(work))
+urls = "\n".join(f"  <url><loc>{page_url(slug)}</loc>{images if not slug else ''}</url>" for slug in slugs)
+(out/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls+'\n</urlset>\n')
 print(f"Built {len(slugs)} pages. Callback form enabled: {bool(contact)}")

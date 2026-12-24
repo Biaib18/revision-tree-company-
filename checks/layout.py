@@ -4,7 +4,7 @@ from pathlib import Path
 import os
 import xml.etree.ElementTree as ET
 import shutil
-urls = [item.text.removeprefix('https://revisiontreecompany.com') for item in ET.parse('public/sitemap.xml').findall('.//{*}loc')]
+urls = [item.text.removeprefix('https://revisiontreecompany.com') for item in ET.parse('public/sitemap.xml').findall('./{*}url/{*}loc')]
 base = 'http://127.0.0.1:4173'
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=shutil.which('chromium'))
