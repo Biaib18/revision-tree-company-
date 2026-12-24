@@ -8,3 +8,7 @@ After work, refresh the private main and update its project records, HANDOFF.md 
 
 ## Independent operation
 Every release must work with all AI accounts and services disconnected. Preserve independent code, assets, calls and SMS. Test with no AI credentials, document hosting and third-party requirements, and avoid new charges without explicit approval.
+
+## Permanent operating requirements
+
+Use Revision Tree Company publicly and SHMURDAA LLC d/b/a Revision Tree Company for legal identification. Keep residential addresses private. All current and future deployments must run without AI providers, accounts, API keys or subscriptions, including assets, storage, authentication, schedules, monitoring and recovery. Verify with AI access absent. Require genuine retrieval, separate attempt and success times, honest partial failures and production checks before claiming completion. Pursue useful organic acquisition where applicable. Execute authorized work proactively, preserve concurrent changes, document dependencies and recovery, and never add expenses without explicit permission.

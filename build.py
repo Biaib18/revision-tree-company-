@@ -21,7 +21,7 @@ company = "Revision Tree Company"
 locations = ["Albuquerque", "Four Hills", "Rio Rancho", "Bernalillo", "Tijeras", "Edgewood", "Santa Fe"]
 pages = {**services, **areas}
 business = {"@type":"LocalBusiness", "@id":base+"#business", "name":company,
-            "legalName":company+" LLC", "telephone":"+15053010830", "url":base,
+            "legalName":"SHMURDAA LLC", "alternateName":"SHMURDAA LLC d/b/a Revision Tree Company", "telephone":"+15053010830", "url":base,
             "logo":base+"pine.svg", "image":base+"sandia.webp",
             "areaServed":[place+", NM" for place in locations]}
 def read(file):
@@ -40,6 +40,11 @@ def metadata(slug, title, description):
     url = page_url(slug)
     graph = [business, {"@type":"WebPage", "url":url, "name":title,
                         "description":description, "about":{"@id": business["@id"]}}]
+    graph.append({"@type":"WebSite","@id":base+"#website","name":company,"url":base,"publisher":{"@id":business["@id"]}})
+    if slug:
+        graph.append({"@type":"BreadcrumbList","itemListElement":[
+            {"@type":"ListItem","position":1,"item":base,"name":company},
+            {"@type":"ListItem","position":2,"item":url,"name":title.split(" | ")[0]}]})
     graph.extend(service(key) for key in ([slug] if slug in services else services))
     if not slug:
         catalog=json.loads(read('permissions.json'))
@@ -159,18 +164,26 @@ def details(slug):
 def write_page(slug):
     job = pages[slug][0] if slug in services else ""
     if not slug:
-        title = "Albuquerque Tree Removal & Trimming | "+company
+        title = company+" | Tree Service in Albuquerque, NM"
         description = "Call or text Robert at 505-301-0830 for a free tree removal, pruning or stump grinding estimate in Albuquerque, Rio Rancho and surrounding New Mexico communities."
         content = hero(slug) + home_text.replace('<!--WORK-->',community())
     elif slug == "privacy":
         title = "Privacy policy | "+company
-        description = "How Revision Tree Company LLC handles estimate inquiries, phone numbers, service locations and tree photos, and how to contact us about your information."
+        description = "How SHMURDAA LLC d/b/a Revision Tree Company handles estimate inquiries, phone numbers, service locations and tree photos, and how to contact us about your information."
         web = ("<h2>Online callback requests</h2><p>When you choose Request a callback, Google Apps Script processes your job, area, callback number and notes and sends them to our company inbox. We use short-lived spam counters. No photo upload is required.</p>" if contact else "")
         content = '<article class="wrap policy block">' + read("privacy.html").replace("<!--WEB-->",web) + '</article>'
     else:
         title = pages[slug][1] + " | " + company
         description = pages[slug][2]
         content = hero(slug) + details(slug)
+        if slug == "tree-removal":
+            content += """<section class="wrap"><h2>What affects tree removal cost in Albuquerque?</h2>
+<p>Two trees of the same height can take very different amounts of time to remove. An open yard can allow larger cuts. Over a roof or a block wall, smaller sections may need to be lowered individually. A narrow gate can also lengthen the trip from the tree to the truck.</p>
+<p>For a fair comparison, ask each estimator to itemize hauling, cleanup and <a href="/stump-grinding/">stump grinding</a>. If the concern is a single limb, ask whether <a href="/tree-trimming/">selective pruning</a> could address it safely.</p></section>"""
+        if slug == "service-area":
+            content += """<section class="wrap"><h2>Planning a visit outside central Albuquerque</h2>
+<p>For Tijeras and Edgewood, mention steep approaches, unpaved driveways and turnaround space. In Four Hills, a photo showing terraces or retaining walls can help us plan access without driving across landscaping.</p>
+<p>For Bernalillo and Santa Fe, include your community and nearest major intersection when you ask about scheduling. We’ll confirm travel and availability before you plan a visit. See our <a href="/rio-rancho/">Rio Rancho guide</a> for westside estimates.</p></section>"""
         if slug in ('tree-removal', 'tree-trimming'):
             image, caption = (('roof','Tree removal beside a roofline') if slug == 'tree-removal'
                               else ('canopy','Backyard canopy before and after pruning'))
@@ -206,7 +219,7 @@ def write_page(slug):
 <nav aria-label="Main"><a href="/#services">Services</a><a href="/service-area/">Service Area</a><a href="/#projects">Projects</a><a href="/#reviews">Reviews</a><a href="/emergency-tree-service/">Emergency</a></nav>
 <a class="btn" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>505-301-0830</a></header>
 <main id="main">{content}{form}</main>
-<footer><div class="wrap"><div><strong>Revision Tree Company LLC</strong><br>Albuquerque, NM<br><a href="{phone}">505-301-0830</a> · <a href="sms:+15053010830">Text Robert</a></div>
+<footer><div class="wrap"><div><strong>SHMURDAA LLC d/b/a Revision Tree Company</strong><br>Albuquerque, NM<br><a href="{phone}">505-301-0830</a> · <a href="sms:+15053010830">Text Robert</a></div>
 <div>{links(services)}</div><div>{links(areas)} <a href="/#reviews">Customer reviews</a> <a href="/privacy/">Privacy policy</a></div></div></footer>
 {mobile}
 </body></html>

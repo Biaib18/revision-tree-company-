@@ -12,7 +12,7 @@ function resultPage(ok) {
   const heading = ok ? 'Request submitted' : 'Please contact Robert';
   const text = ok ? 'Your request was submitted for a callback. For urgent work, call Robert directly.' : PROBLEM;
   // Never interpolate customer data in a response page.
-  return HtmlService.createHtmlOutput('<!doctype html><html lang="en"><body style="margin:8%;font:18px/1.6 Arial;color:#391a21;background:#fffaf1"><main><p>Revision Tree Company LLC</p><h1 style="font-family:Georgia">' + heading +
+  return HtmlService.createHtmlOutput('<!doctype html><html lang="en"><body style="margin:8%;font:18px/1.6 Arial;color:#391a21;background:#fffaf1"><main><p>SHMURDAA LLC d/b/a Revision Tree Company</p><h1 style="font-family:Georgia">' + heading +
     '</h1><p>' + text + '</p><p><a target="_top" href="tel:+15053010830">Call 505-301-0830</a></p><a target="_top" href="' + ROOT + '">Back to the website</a></main></body></html>')
     .addMetaTag('viewport','width=device-width, initial-scale=1').setTitle(heading);
 }
