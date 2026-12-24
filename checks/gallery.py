@@ -1,4 +1,4 @@
-"""Test real gallery assets and the text-only estimate path without external requests."""
+"""Check all archive paths and controls with no external requests."""
 from playwright.sync_api import sync_playwright
 import shutil
 with sync_playwright() as pw:
@@ -10,18 +10,41 @@ with sync_playwright() as pw:
     for width in (320,390,1024,1440):
         page.set_viewport_size({'width':width,'height':840})
         page.goto('http://127.0.0.1:4173/')
-        assert page.locator('#testimonials article').count()==6
+        page.set_default_timeout(6500)
         assert page.locator('#review-form').is_visible()
-        assert page.locator('.projects button').count()==6
-        for b in page.locator('.projects button').all():
-            b.click()
-            page.wait_for_function('document.querySelector("#viewer img").naturalWidth>0')
-            assert page.locator('#viewer').is_visible()
-            page.keyboard.press('Escape')
-        assert page.evaluate('document.body.scrollWidth <= innerWidth')
-        assert page.evaluate('''async()=>{for (let a of document.querySelectorAll('.proof')){
-          let i=new Image(); i.src=a.href; await i.decode(); if(!i.naturalWidth)return false
-        }return true}''')
-        print('Gallery, six screenshots and reviews passed',width)
+        assert page.locator('.work:visible').count()==3
+        page.locator('#projects .expand button').click()
+        assert page.locator('.shot:visible').count()==27
+        assert page.locator('.pair').count()==8
+        assert page.locator('.original').count()==5
+        page.locator('.shot').first.click()
+        page.wait_for_function('document.querySelector("#viewer img").naturalWidth>0')
+        page.keyboard.press('ArrowRight')
+        assert 'After' in page.inner_text('#photo-title')
+        page.click('#back-photo')
+        assert 'Before' in page.inner_text('#photo-title')
+        page.keyboard.press('Escape')
+        for key,n in [('field',6),('comparison',13)]:
+            page.click(f'[data-filter="{key}"]')
+            assert page.locator('.work:visible').count()==n
+        page.locator('#reviews .expand button').click()
+        assert page.locator('#testimonials article:visible').count()==23
+        assert page.locator('#testimonials blockquote:visible').count()==19
+        assert page.locator('.rating-only:visible').count()==4
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert page.evaluate('''async()=>{let paths=new Set([...document.querySelectorAll('.proof,.shot')].map(a=>a.href));
+        if(paths.size!==33)return false;await Promise.all([...paths].map(async u=>{let i=new Image();i.src=u;await i.decode()}));return true}''')
+        for year,n in [(2024,12),(2025,7),(2026,4)]:
+            page.click(f'[data-filter="{year}"]')
+            assert page.locator('#testimonials article:visible').count()==n
+        if width in (390,1440):
+            page.click('[data-filter="comparison"]')
+            page.evaluate("document.querySelector('#projects').scrollIntoView()")
+            page.wait_for_timeout(450)
+            page.screenshot(path=f'/tmp/album{width}.png')
+        print('Archive passed',width,flush=True)
+    plain=browser.new_page(java_script_enabled=False)
+    plain.goto('http://127.0.0.1:4173/')
+    assert plain.locator('.shot:visible').count()==27 and plain.locator('.proof:visible').count()==23
     assert not errors,errors
     browser.close()

@@ -4,7 +4,7 @@
   const form = get('review-form'), endpoint = get('community').dataset.endpoint;
   const result = get('review-result'), send = form.querySelector('button');
   const gallery = get('projects'), grid = gallery.querySelector('.projects'), dialog = get('viewer');
-  dialog.querySelector('p').before(document.createElement('img'));
+
   const opened = Date.now();
   form.hidden = false;
   if (endpoint) get('photos').hidden = false;
@@ -12,16 +12,74 @@
     send.textContent = 'Prepare review by text';
     get('photo-guide').textContent += ' Add photos in your messaging app and tap Send to finish. Your phone number stays private.';
   }
-  grid.addEventListener('click', e => {
-    const image = e.target.closest('button')?.querySelector('img');
-    if (!image) return;
-    dialog.querySelector('img').src = image.src;
-    dialog.querySelector('img').alt = dialog.querySelector('p').textContent = image.alt;
+  function collection(root, selector, attribute, noun) {
+    const cards = [...root.querySelectorAll(selector)];
+    const choices = root.querySelector('.choices');
+    const expand = root.querySelector('.expand');
+    const toggle = expand.querySelector('button');
+    let active='all', expanded=false;
+    function draw(){
+      const subset = cards.filter(c=>active==='all'||c.dataset[attribute]===active);
+      const visible = expanded ? subset : subset.slice(0,3);
+      for(const c of cards) c.hidden=!visible.includes(c);
+      choices.hidden=expand.hidden=false;
+      for(const b of choices.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.filter===active));
+      toggle.hidden=subset.length<=3;
+      toggle.setAttribute('aria-expanded',String(expanded));
+      toggle.textContent=expanded?'Show fewer':'Show all '+subset.length+' '+noun;
+      expand.querySelector('span').textContent=visible.length+' of '+subset.length+' '+noun;
+    }
+    choices.addEventListener('click',e=>{
+      const b=e.target.closest('button');
+      if (!b) return;
+      active=b.dataset.filter;
+      expanded=active!=='all';
+      draw();
+    });
+    toggle.onclick=()=>{
+      expanded=!expanded;
+      draw();
+      if(expanded){
+        const first=cards.filter(c=>!c.hidden)[3];
+        if(first) first.querySelector('a').focus();
+      }else choices.querySelector('[aria-pressed=true]').focus();
+    };
+    draw();
+  }
+  collection(gallery,'.work','kind','projects');
+  collection(get('reviews'),'article[data-year]','year','reviews');
+  const full=get('full-photo');
+  let group=[],index=0;
+  function show(delta){
+    index=(index+delta+group.length)%group.length;
+    const link=group[index], img=link.querySelector('img');
+    const heading=link.closest('.work')?.querySelector('h3').textContent || 'Project photograph';
+    const side=link.querySelector('span')?.textContent;
+    get('photo-title').textContent=heading+(side?' · '+side:'');
+    full.alt=get('description').textContent=img.alt;
+    full.src=img.src;
+    get('position').textContent=(index+1)+' / '+group.length;
+    get('back-photo').disabled=get('next-photo').disabled=group.length<2;
+  }
+  grid.addEventListener('click',e=>{
+    const link=e.target.closest('.shot,button');
+    if(!link || !link.querySelector('img') || !dialog.showModal || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    group=[...grid.querySelectorAll('.work:not([hidden]) .shot, button')];
+    index=group.indexOf(link);
+    show(0);
     dialog.showModal();
   });
-  dialog.querySelector('button').onclick = () => dialog.close();
-  dialog.addEventListener('close', () => dialog.querySelector('img').removeAttribute('src'));
-
+  get('close-photo').onclick=()=>dialog.close();
+  get('back-photo').onclick=()=>show(-1);
+  get('next-photo').onclick=()=>show(1);
+  dialog.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();
+      show(e.key==='ArrowLeft'?-1:1);
+    }
+  });
+  dialog.addEventListener('close',()=>full.removeAttribute('src'));
   async function jpeg(file) {
     if (file.size > 10000000 || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw Error();
     const photo = await createImageBitmap(file);

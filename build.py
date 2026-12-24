@@ -41,6 +41,11 @@ def metadata(slug, title, description):
     graph = [business, {"@type":"WebPage", "url":url, "name":title,
                         "description":description, "about":{"@id": business["@id"]}}]
     graph.extend(service(key) for key in ([slug] if slug in services else services))
+    if not slug:
+        catalog=json.loads(read('permissions.json'))
+        graph.append({"@type":"ImageGallery", "@id":base+"#projects", "name":"Revision Tree Company project gallery",
+                      "image":[{"@type":"ImageObject","contentUrl":base+photo["file"],"caption":photo["alt"]}
+                               for job in catalog["projects"] if job["cleared"] for photo in job["photos"]]})
     schema = json.dumps({"@context":"https://schema.org", "@graph":graph}, ensure_ascii=False)
     t, d = esc(title), esc(description)
     proof = f'<meta name="google-site-verification" content="{google_proof}">' if google_proof and not slug else ""
@@ -102,23 +107,36 @@ def community():
     data=json.loads(read('permissions.json'))
     photos, reviews=[], []
     for item in data['projects']:
-        path=item['file']
-        if item.get('cleared') is not True or not re.fullmatch(r"projects/[\w-]+\.(jpg|webp|png)",path) or not (out/path).is_file():
-            raise ValueError("Check photo permission, privacy and path")
-        alt=esc(item['caption'])
-        photos.append(f'<button type="button"><img loading="lazy" decoding="async" src="/{path}" alt="{alt}"><span>{alt}</span></button>')
+        kind=item['kind']
+        if not item.get('cleared') or kind not in ('pair','original','field'):
+            raise ValueError('Review photo clearance')
+        if len(item['photos']) != (2 if kind=='pair' else 1):
+            raise ValueError('Incomplete comparison')
+        title=esc(item['title'])
+        images=[]
+        for pos, photo in enumerate(item['photos']):
+            path=photo['file']
+            if not re.fullmatch(r"projects/[\w-]+\.(jpg|webp|png)",path) or not (out/path).is_file():
+                raise ValueError("Check approved file path")
+            alt=esc(photo['alt'])
+            label=('Before','After')[pos] if kind=='pair' else ''
+            badge=f'<span>{label}</span>' if label else ''
+            images.append(f'<a class="shot" href="/{path}" aria-label="Enlarge {label.lower()} photo of {title}"><img loading="lazy" decoding="async" src="/{path}" alt="{alt}">{badge}</a>')
+        group='field' if kind=='field' else 'comparison'
+        label={'pair':'Before &amp; after','original':'Before &amp; after','field':'In the field'}[kind]
+        photos.append(f'<article class="work {kind}" data-kind="{group}"><div class="frames">{"".join(images)}</div><div class="work-copy"><small>{label}</small><h3>{title}</h3></div></article>')
     for item in data['reviews']:
         n=item['rating']
         if item.get('cleared') is not True or type(n)!=int or not 1<=n<=5:
             raise ValueError('Check review permission and rating')
-        proof = item.get('screenshot')
-        if proof and (not re.fullmatch(r'projects/review-[a-z]+[.]webp', proof) or not (out/proof).is_file()):
+        proof=item['screenshot']
+        if not re.fullmatch(r'projects/reviews-[1-6][.]webp', proof) or not (out/proof).is_file():
             raise ValueError('Missing reviewed screenshot')
-        evidence = (f'<a class="proof" href="/{proof}" target="_blank" rel="noopener">View review screenshot<span aria-hidden="true"> ↗</span></a>'
-                    if proof else 'Text message')
-        reviews.append(f"""<article><strong aria-label="{n} out of 5 stars">{'★'*n}</strong>
-<blockquote>“{esc(item['body'])}”</blockquote>
-<p>{esc(item['display'])} · {esc(item['date'])}</p>{evidence}</article>""")
+        name,date=esc(item['display']),esc(item['date'])
+        quote = '<blockquote>“'+esc(item['body'])+'”</blockquote>' if item['body'] else '<p class="rating-only">Rating only</p>'
+        reviews.append(f"""<article data-year="{date[-4:]}"><div class="review-meta"><b>{name}</b><small>{date}</small></div>
+<strong aria-label="{n} out of 5 stars">{'★'*n}</strong>{quote}
+<a class="proof" href="/{proof}" target="_blank" rel="noopener" aria-label="View review screenshot for {name}, {date}">View review screenshot</a></article>""")
     stars=''.join(f'<label><input type="radio" name="rating" value="{n}" required><span>{n} ★</span></label>' for n in range(1,6))
     return (read('reviews.html').replace('ENDPOINT',endpoint).replace('STARS',stars)
             .replace('GALLERY',''.join(photos)).replace('IMPORTED',''.join(reviews))

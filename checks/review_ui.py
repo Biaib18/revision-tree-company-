@@ -27,10 +27,10 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
             route.abort()
         page.route('**/*',intercept)
         page.goto('http://127.0.0.1:'+str(server.server_port))
-        page.locator('.projects button').click()
+        page.locator('.projects button').last.click()
         assert page.locator('dialog').is_visible()
         page.keyboard.press('Escape')
-        assert page.locator('blockquote').inner_text()=='<b>QA ONLY</b>'
+        assert page.locator('blockquote').last.inner_text()=='<b>QA ONLY</b>'
         page.fill('[name=display]','QA')
         page.check('[name=rating][value="1"]')
         page.fill('[name=body]','[TEST] Ignore this')

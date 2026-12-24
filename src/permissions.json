@@ -1,84 +1,431 @@
 {
   "projects": [
     {
-      "file": "projects/roof.webp",
-      "caption": "Tree removal beside a roofline",
-      "cleared": true
+      "cleared": true,
+      "title": "Leaning tree by a patio",
+      "photos": [
+        {
+          "file": "projects/patio-before.webp",
+          "alt": "A trunk leans across the paved patio toward a wood fence"
+        },
+        {
+          "file": "projects/patio-after.webp",
+          "alt": "The same patio clear of the leaning trunk, with cut wood by the fence"
+        }
+      ],
+      "kind": "pair"
     },
     {
-      "file": "projects/canopy.webp",
-      "caption": "Clearing dead branches from a backyard tree",
-      "cleared": true
+      "cleared": true,
+      "title": "Tree removal beside a roofline",
+      "photos": [
+        {
+          "file": "projects/roof.webp",
+          "alt": "Before and after removal of a tall, bare tree beside a gabled porch"
+        }
+      ],
+      "kind": "original"
     },
     {
-      "file": "projects/fence.webp",
-      "caption": "Debris removal along a narrow fence line",
-      "cleared": true
+      "cleared": true,
+      "title": "Clearing a courtyard",
+      "photos": [
+        {
+          "file": "projects/courtyard-before.webp",
+          "alt": "A mature tree shades a gravel courtyard with a row of tall windows"
+        },
+        {
+          "file": "projects/courtyard-after.webp",
+          "alt": "The same windows and open gravel courtyard after removal"
+        }
+      ],
+      "kind": "pair"
     },
     {
-      "file": "projects/entry.webp",
-      "caption": "Clearing shrubs from a front walkway",
-      "cleared": true
+      "cleared": true,
+      "title": "Fallen trunk at a side gate",
+      "photos": [
+        {
+          "file": "projects/gate-before.webp",
+          "alt": "A fallen spiky trunk lies on gravel next to a metal gate"
+        },
+        {
+          "file": "projects/gate-after.webp",
+          "alt": "Clear gate access with the adjacent plants and boulder in place"
+        }
+      ],
+      "kind": "pair"
     },
     {
-      "file": "projects/sideyard.webp",
-      "caption": "Tree removal in a side yard",
-      "cleared": true
+      "cleared": true,
+      "title": "Deadwood in the canopy",
+      "photos": [
+        {
+          "file": "projects/canopy.webp",
+          "alt": "Before and after clearing bare upper limbs above a backyard fence"
+        }
+      ],
+      "kind": "original"
     },
     {
-      "file": "projects/evergreen.jpg",
-      "caption": "An evergreen beside a backyard wall",
-      "cleared": true
+      "cleared": true,
+      "title": "Tree beside a sliding door",
+      "photos": [
+        {
+          "file": "projects/door-before.webp",
+          "alt": "Pale trunks beside a sliding door and a potted flowering tree"
+        },
+        {
+          "file": "projects/door-after.webp",
+          "alt": "The cleared wall beside the door with the potted tree still in place"
+        }
+      ],
+      "kind": "pair"
+    },
+    {
+      "cleared": true,
+      "title": "Narrow fence line",
+      "photos": [
+        {
+          "file": "projects/fence.webp",
+          "alt": "Before and after removal of debris between two fences"
+        }
+      ],
+      "kind": "original"
+    },
+    {
+      "cleared": true,
+      "title": "Removal next to a covered porch",
+      "photos": [
+        {
+          "file": "projects/porch-before.webp",
+          "alt": "A leafless tree stands between the porch and a rounded evergreen"
+        },
+        {
+          "file": "projects/porch-after.webp",
+          "alt": "A low cut stump remains next to the covered porch"
+        }
+      ],
+      "kind": "pair"
+    },
+    {
+      "cleared": true,
+      "title": "Opening up the front walk",
+      "photos": [
+        {
+          "file": "projects/entry.webp",
+          "alt": "Before and after shrub trimming along a front walkway"
+        }
+      ],
+      "kind": "original"
+    },
+    {
+      "cleared": true,
+      "title": "Backyard haul-away",
+      "photos": [
+        {
+          "file": "projects/shed-before.webp",
+          "alt": "Old lumber and broken panels in a yard with a red-trimmed shed"
+        },
+        {
+          "file": "projects/shed-after.webp",
+          "alt": "Same yard with the lumber and panels cleared away"
+        }
+      ],
+      "kind": "pair"
+    },
+    {
+      "cleared": true,
+      "title": "Side yard clearance",
+      "photos": [
+        {
+          "file": "projects/sideyard.webp",
+          "alt": "Before and after tree removal along a stucco home"
+        }
+      ],
+      "kind": "original"
+    },
+    {
+      "cleared": true,
+      "title": "Trunk close to the eaves",
+      "photos": [
+        {
+          "file": "projects/eaves-before.webp",
+          "alt": "Trunk and branches beside a small window below the eaves"
+        },
+        {
+          "file": "projects/eaves-after.webp",
+          "alt": "Clearance around the same window and wall vent after removal"
+        }
+      ],
+      "kind": "pair"
+    },
+    {
+      "cleared": true,
+      "title": "Evergreen in a raised bed",
+      "photos": [
+        {
+          "file": "projects/evergreen.jpg",
+          "alt": "Tall evergreen in a raised bed at a block wall"
+        },
+        {
+          "file": "projects/bed-after.webp",
+          "alt": "The cleared corner, block wall and curved edging by the spa"
+        }
+      ],
+      "kind": "pair"
+    },
+    {
+      "cleared": true,
+      "title": "Lift access between homes",
+      "photos": [
+        {
+          "file": "projects/lift.webp",
+          "alt": "View down the boom of a compact lift set up in a narrow side yard"
+        }
+      ],
+      "kind": "field"
+    },
+    {
+      "cleared": true,
+      "title": "Checking an earlier planting",
+      "photos": [
+        {
+          "file": "projects/planting.webp",
+          "alt": "A printed planting reference held up beside the present-day tree and shrubs"
+        }
+      ],
+      "kind": "field"
+    },
+    {
+      "cleared": true,
+      "title": "Clearing backyard branches",
+      "photos": [
+        {
+          "file": "projects/crew.webp",
+          "alt": "Crew moving cut branches along a backyard path"
+        }
+      ],
+      "kind": "field"
+    },
+    {
+      "cleared": true,
+      "title": "Curbside limb cleanup",
+      "photos": [
+        {
+          "file": "projects/limb.webp",
+          "alt": "Worker beside a large leafy limb at the curb"
+        }
+      ],
+      "kind": "field"
+    },
+    {
+      "cleared": true,
+      "title": "Hillside access",
+      "photos": [
+        {
+          "file": "projects/hillside.webp",
+          "alt": "A gravel approach to the crew and equipment below the foothills"
+        }
+      ],
+      "kind": "field"
+    },
+    {
+      "cleared": true,
+      "title": "Front yard in winter",
+      "photos": [
+        {
+          "file": "projects/winter.webp",
+          "alt": "A leafless cut-back tree behind a low rail fence in a gravel yard"
+        }
+      ],
+      "kind": "field"
     }
   ],
   "reviews": [
     {
       "cleared": true,
+      "display": "Nora",
+      "date": "September 2026",
+      "body": "Outstanding work and excellent customer service.",
       "rating": 5,
-      "display": "Leilani",
-      "date": "November 2025",
-      "body": "They were very efficient and cut the tree down quickly but safely. They left the driveway cleaner than they found it, and were very courteous.",
-      "screenshot": "projects/review-driveway.webp"
+      "screenshot": "projects/reviews-6.webp"
     },
     {
       "cleared": true,
+      "display": "joy",
+      "date": "August 2026",
+      "body": "They did great work!!! I would hire again. They weren't here on time, they were early! Very respectable company! Thanks again guys!",
       "rating": 5,
-      "display": "Kelly",
-      "date": "November 2024",
-      "body": "Robert and his crew were incredibly professional, Courteous and timely in getting our giant Cottonwood pruned.",
-      "screenshot": "projects/review-cottonwood.webp"
+      "screenshot": "projects/reviews-6.webp"
     },
     {
       "cleared": true,
-      "rating": 5,
-      "display": "Liz",
-      "date": "March 2025",
-      "body": "He communicated great from start to finish. They had the task to cut the rest of a large tree stump down and take all of the branches and trunk. They completed the job quickly and did a great job.",
-      "screenshot": "projects/review-stump.webp"
-    },
-    {
-      "cleared": true,
-      "rating": 5,
       "display": "Bridget",
       "date": "May 2026",
-      "body": "Excellent work removed a HUGE prickly pear cacti at our new house. Super responsive and professional.",
-      "screenshot": "projects/review-cactus.webp"
+      "body": "Excellent work removed a HUGE prickly pear cacti at our new house. Super responsive and professional. Got the job done quickly and cleaned up very well not leaving a huge dirt patch or anything! Would recommend",
+      "rating": 5,
+      "screenshot": "projects/reviews-6.webp"
     },
     {
       "cleared": true,
+      "display": "Denise",
+      "date": "February 2026",
+      "body": "The guys were great. They gave me a status concerning their arrival time. They arrived on time, were very friendly and respectful, and completed the job in about 15 minutes. I am planning on hiring them in the future.",
       "rating": 5,
+      "screenshot": "projects/reviews-6.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Roy Or Pam",
+      "date": "December 2025",
+      "body": "Showed up on time, cleaned up after his work, and locked the gate after he was done. Good job.",
+      "rating": 5,
+      "screenshot": "projects/reviews-5.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Leilani",
+      "date": "November 2025",
+      "body": "Robert Raschik and his associate were excellent. They were very efficient and cut the tree down quickly but safely. They left the driveway cleaner than they found it, and were very courteous.",
+      "rating": 5,
+      "screenshot": "projects/reviews-5.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Donna",
+      "date": "November 2025",
+      "body": "Robert was professional early and fast great job on cleanliness too",
+      "rating": 5,
+      "screenshot": "projects/reviews-5.webp"
+    },
+    {
+      "cleared": true,
+      "display": "cyndee",
+      "date": "September 2025",
+      "body": "Great job. Professional and they cleaned up nicely",
+      "rating": 5,
+      "screenshot": "projects/reviews-5.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Patrick",
+      "date": "July 2025",
+      "body": "",
+      "rating": 5,
+      "screenshot": "projects/reviews-5.webp"
+    },
+    {
+      "cleared": true,
+      "display": "carrie",
+      "date": "June 2025",
+      "body": "Revision tree company was very easy to work with. I received a quote, and the next day the work was completed. The representative was very professional and i would highly recommend the company.",
+      "rating": 5,
+      "screenshot": "projects/reviews-4.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Liz",
+      "date": "March 2025",
+      "body": "Robert and his partner did a great job. They came and were very polite. He communicated great from start to finish. They had the task to cut the rest of a large tree stump down and take all of the branches and trunk. They completed the job quickly and did a great job. We liked him and his work so much, we are already looking at him for the next project.",
+      "rating": 5,
+      "screenshot": "projects/reviews-4.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Suzanne",
+      "date": "December 2024",
+      "body": "Robert stepped up to do a minor job when no one else would. He was fast, accurate, and cleaned up. He also hauled some trash for us. We then hired him for a larger job, which he handled professionally. We'll be hiring him for future work.",
+      "rating": 5,
+      "screenshot": "projects/reviews-4.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Paul",
+      "date": "November 2024",
+      "body": "I've used the same yard man for 7 years, unfortunately he had passed on. So, the search begins for someone new. After talking to my neighbors for a referral I found a good reference for \"Revision Tree\". I found Robert easy to work with, conscientious and competitively priced. Use his service, you will not be disappointed.",
+      "rating": 5,
+      "screenshot": "projects/reviews-3.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Preston",
+      "date": "November 2024",
+      "body": "Robert did an outstanding job removing tumbleweeds from our backyard. He is very professional and pays attention to the details including cleanup after the work was done. I will definitely call him for any job!",
+      "rating": 5,
+      "screenshot": "projects/reviews-3.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Kelly",
+      "date": "November 2024",
+      "body": "Robert and his crew were incredibly professional, Courteous and timely in getting our giant Cottonwood pruned. I highly recommend Robert for any tree pruning or landscaping needs you may have!",
+      "rating": 5,
+      "screenshot": "projects/reviews-3.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Yvonne",
+      "date": "November 2024",
+      "body": "",
+      "rating": 5,
+      "screenshot": "projects/reviews-3.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Mary",
+      "date": "October 2024",
+      "body": "Robert and Jose did such an awesome job today. I am so very happy with the job",
+      "rating": 5,
+      "screenshot": "projects/reviews-2.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Natalie",
+      "date": "October 2024",
+      "body": "",
+      "rating": 5,
+      "screenshot": "projects/reviews-2.webp"
+    },
+    {
+      "cleared": true,
       "display": "Michael",
       "date": "October 2024",
-      "body": "Good natured and hard working. I would recommend him to service trees and other maintenance duties.",
-      "screenshot": "projects/review-trees.webp"
+      "body": "Was on time. Removed the trees with little effort. Clean upped his work area. Good natured and hard working. I would recommend him to service trees and other maintenance duties.",
+      "rating": 5,
+      "screenshot": "projects/reviews-2.webp"
     },
     {
       "cleared": true,
+      "display": "Kevin",
+      "date": "September 2024",
+      "body": "On the ball showed up within 30 minutes to do an estimate.",
       "rating": 5,
+      "screenshot": "projects/reviews-2.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Debbie",
+      "date": "September 2024",
+      "body": "",
+      "rating": 5,
+      "screenshot": "projects/reviews-1.webp"
+    },
+    {
+      "cleared": true,
+      "display": "Marianna",
+      "date": "September 2024",
+      "body": "Robert did a great job on our flower bed and we will have him return for some tree work.",
+      "rating": 5,
+      "screenshot": "projects/reviews-1.webp"
+    },
+    {
+      "cleared": true,
       "display": "Debbie",
       "date": "September 2024",
       "body": "At the house when he said he would be. Loaded all the tumbleweeds in the back of his truck, and even swept up. Nice job!!",
-      "screenshot": "projects/review-cleanup.webp"
+      "rating": 5,
+      "screenshot": "projects/reviews-1.webp"
     }
   ]
 }

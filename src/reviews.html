@@ -1,8 +1,28 @@
 <section class="wrap block" id="community" data-endpoint="ENDPOINT">
-<div id="projects" hidden><div class="label">Project gallery</div><h2>Our tree work</h2>
-<div class="projects">GALLERY</div></div>
-<div id="reviews"><div class="label">Customer reviews</div><h2>What customers say</h2>
-<div class="testimonials" id="testimonials">IMPORTED</div></div>
+<div id="projects" hidden>
+<div class="label">Project gallery</div>
+<h2>Our tree work</h2>
+<p class="guide">Choose a photo for a closer look. Use the arrow keys or the on-screen controls to move between photos.</p>
+<div class="choices" role="group" aria-label="Filter projects" hidden>
+<button type="button" data-filter="all" aria-pressed="true">All projects</button>
+<button type="button" data-filter="comparison" aria-pressed="false">Before &amp; after</button>
+<button type="button" data-filter="field" aria-pressed="false">In the field</button>
+</div>
+<div class="projects" id="work-grid">GALLERY</div>
+<div class="expand" hidden><span role="status"></span><button type="button" aria-controls="work-grid"></button></div>
+</div>
+<div id="reviews">
+<div class="label">Customer reviews</div><h2>What customers say</h2>
+<p class="guide">Read the full comments or open the original screenshots. We’ve hidden customer surnames for privacy.</p>
+<div class="choices" role="group" aria-label="Filter reviews by year" hidden>
+<button type="button" data-filter="all" aria-pressed="true">All years</button>
+<button type="button" data-filter="2026" aria-pressed="false">2026</button>
+<button type="button" data-filter="2025" aria-pressed="false">2025</button>
+<button type="button" data-filter="2024" aria-pressed="false">2024</button>
+</div>
+<div class="testimonials" id="testimonials">IMPORTED</div>
+<div class="expand" hidden><span role="status"></span><button type="button" aria-controls="testimonials"></button></div>
+</div>
 <div class="split"><div><div class="label">Leave a review</div>
 <h2>How did the job go?</h2>
 <p>Tell your neighbors about your experience with Revision Tree Company. We welcome feedback of every rating.</p>
@@ -24,5 +44,6 @@
 </div></div>
 <p role="status" id="reviews-status"></p>
 <button type="button" class="btn" hidden id="older">More reviews</button>
-<dialog id="viewer" aria-label="Project photograph"><button type="button" class="btn">Close ×</button><p></p></dialog>
+<dialog id="viewer" aria-labelledby="photo-title"><div class="bar"><b id="photo-title"></b><button type="button" id="close-photo" autofocus>Close ×</button></div>
+<img id="full-photo" alt=""><p id="description"></p><div class="bar"><button id="back-photo" type="button">Previous</button><span aria-live="polite" id="position"></span><button id="next-photo" type="button">Next</button></div></dialog>
 </section>
