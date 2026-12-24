@@ -48,6 +48,7 @@ for path,page in pages.items():
         for attr in ('src','href'):
             if attr not in d:continue
             u=urlsplit(d[attr])
+            if d[attr]=="https://www.networx.com/c.revision-tree-co" and tag=="a":continue
             if u.scheme in ['tel','sms']:
                 assert u.path=='+15053010830'
                 continue

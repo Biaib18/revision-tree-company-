@@ -1,5 +1,5 @@
 'use strict';
-const form = document.querySelector('form');
+const form = document.querySelector('#request form');
 form.hidden = false;
 const select = form.elements.job;
 const draft = document.querySelector('#draft');

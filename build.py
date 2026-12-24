@@ -95,12 +95,37 @@ def hero(slug):
 <h1>{title}</h1><p>{intro}</p><div class="actions">{actions}</div>
 {help_line}</div></section>'''
 
+def community():
+    endpoint = os.getenv("REVIEW_ENDPOINT","").strip()
+    if endpoint and not re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]{20,}/exec",endpoint):
+        raise ValueError("Expected a published reviews /exec URL")
+    data=json.loads(read('permissions.json'))
+    photos, reviews=[], []
+    for item in data['projects']:
+        path=item['file']
+        if item.get('cleared') is not True or not re.fullmatch(r"projects/[\w-]+\.(jpg|webp|png)",path) or not (out/path).is_file():
+            raise ValueError("Check photo permission, privacy and path")
+        alt=esc(item['caption'])
+        photos.append(f'<button type="button"><img loading="lazy" src="/{path}" alt="{alt}"><span>{alt}</span></button>')
+    for item in data['reviews']:
+        n=item['rating']
+        if item.get('cleared') is not True or type(n)!=int or not 1<=n<=5:
+            raise ValueError('Check review permission and rating')
+        source = {'Networx':'<a href="https://www.networx.com/c.revision-tree-co" rel="noopener noreferrer">Networx</a>',
+                  'Text message':'Text message'}[item['source']]
+        reviews.append(f"""<article><strong>{n}/5 {'★'*n}</strong><blockquote>{esc(item['body'])}</blockquote>
+<p>{esc(item['display'])} · {esc(item['date'])} · {source}</p></article>""")
+    stars=''.join(f'<label><input type="radio" name="rating" value="{n}" required><span>{n} ★</span></label>' for n in range(1,6))
+    return (read('reviews.html').replace('ENDPOINT',endpoint).replace('STARS',stars)
+            .replace('GALLERY',''.join(photos)).replace('IMPORTED',''.join(reviews))
+            .replace('id="projects" hidden','id="projects"' if photos else 'id="projects" hidden'))
+
 cards = re.sub(r'<button class="estimate"(.*?)</button>', r'<a class="estimate" href="#request"\1</a>', read("cards.html"))
 home_text = f'''<section id="services" class="wrap block"><div class="label">Our services</div><h2>Tree care for your property</h2>
 <div class="grid">{cards}</div></section>
 <section class="area block" id="area"><div class="wrap split"><div><div class="label">Service area</div><h2>Based in Albuquerque</h2></div>
 <div><p>We work in <a href="/albuquerque/">Albuquerque</a>, including Four Hills, and serve <a href="/rio-rancho/">Rio Rancho</a>, Bernalillo, Tijeras, Edgewood and Santa Fe.</p>
-<a class="more" href="/service-area/">Check your service area →</a></div></div></section>
+<a class="more" href="/service-area/">Check your service area →</a><br><a class="more" href="#reviews">Read or leave a review →</a></div></div></section>
 <section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
 <a class="btn" href="#request" data-estimate="">Request an Estimate</a></div><div>{read("faq.html")}</div></section>'''
 
@@ -114,7 +139,7 @@ def write_page(slug):
     if not slug:
         title = "Albuquerque Tree Removal & Trimming | "+company
         description = "Call or text Robert at 505-301-0830 for a free tree removal, pruning or stump grinding estimate in Albuquerque, Rio Rancho and surrounding New Mexico communities."
-        content = hero(slug) + home_text
+        content = hero(slug) + home_text + community()
     elif slug == "privacy":
         title = "Privacy policy | "+company
         description = "How Revision Tree Company LLC handles estimate inquiries, phone numbers, service locations and tree photos, and how to contact us about your information."
@@ -126,13 +151,15 @@ def write_page(slug):
         content = hero(slug) + details(slug)
     form = request_form(job) if slug!="privacy" else ""
     script = '<script src="/site.js" defer></script>' if form else ""
+    if not slug:
+        script += '<script src="/reviews.js" defer></script>'
     mobile = f'''<div class="mobile" hidden><a class="btn outline" href="{phone}">Call Robert</a><a class="btn gold" href="#request">Free estimate</a></div>''' if form else ""
     preloads = '''<link rel="preload" href="/sandia.webp" as="image" media="(min-width:851px)" fetchpriority="high">
 <link rel="preload" href="/sandia-small.webp" as="image" media="(max-width:850px)" fetchpriority="high">''' if form else ""
     html_doc = f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://script.google.com https://script.googleusercontent.com; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://script.google.com https://script.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:">
 <meta name="theme-color" content="#541d2a">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 {metadata(slug,title,description)}
@@ -146,7 +173,7 @@ def write_page(slug):
 <a class="btn" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>505-301-0830</a></header>
 <main id="main">{content}{form}</main>
 <footer><div class="wrap"><div><strong>Revision Tree Company LLC</strong><br>Albuquerque, NM<br><a href="{phone}">505-301-0830</a> · <a href="sms:+15053010830">Text Robert</a></div>
-<div>{links(services)}</div><div>{links(areas)} <a href="/privacy/">Privacy policy</a></div></div></footer>
+<div>{links(services)}</div><div>{links(areas)} <a href="/#reviews">Customer reviews</a> <a href="/privacy/">Privacy policy</a></div></div></footer>
 {mobile}
 </body></html>
 '''

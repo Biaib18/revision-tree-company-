@@ -63,3 +63,5 @@ Use owner-controlled recovery email and multifactor authentication for Namecheap
 - At least 45 days before domain expiry, verify billing method, contact verification, renewal amount and auto-renew. Check the renewal receipt and new registry expiry afterward.
 
 See operations/search.md for the organic search release procedure.
+
+See [customer reviews](reviews/README.md) for independent storage, notification setup, moderation, privacy and release checks.

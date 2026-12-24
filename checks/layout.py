@@ -19,9 +19,9 @@ with sync_playwright() as p:
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), (path,w)
             assert page.locator('nav').is_visible()
             assert page.locator('header a[href="tel:+15053010830"]').is_visible()
-            assert page.evaluate('[...document.images].every(i=>i.complete && i.naturalWidth)')
+            assert page.evaluate("""[...document.images].every(i=>!i.hasAttribute('src') || i.loading==='lazy' || (i.complete && i.naturalWidth))""")
             if path!='/privacy/':
-                assert page.locator('form').is_visible()
+                assert page.locator('#request form').is_visible()
                 assert page.locator('select').is_visible()
             if os.getenv('AXE_PATH') and w in (390,1440) and path in ('/','/tree-removal/','/privacy/'):
                 page.add_script_tag(path=os.environ['AXE_PATH'])
