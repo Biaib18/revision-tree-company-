@@ -111,8 +111,7 @@ def community():
         n=item['rating']
         if item.get('cleared') is not True or type(n)!=int or not 1<=n<=5:
             raise ValueError('Check review permission and rating')
-        source = {'Networx':'<a href="https://www.networx.com/c.revision-tree-co" rel="noopener noreferrer">Networx</a>',
-                  'Text message':'Text message'}[item['source']]
+        source = {'Text message':'Text message'}[item['source']]
         reviews.append(f"""<article><strong>{n}/5 {'★'*n}</strong><blockquote>{esc(item['body'])}</blockquote>
 <p>{esc(item['display'])} · {esc(item['date'])} · {source}</p></article>""")
     stars=''.join(f'<label><input type="radio" name="rating" value="{n}" required><span>{n} ★</span></label>' for n in range(1,6))
