@@ -20,10 +20,10 @@ with sync_playwright() as p:
             assert page.locator('nav').is_visible()
             assert page.locator('header a[href="tel:+15053010830"]').is_visible()
             assert page.evaluate("""[...document.images].every(i=>!i.hasAttribute('src') || i.loading==='lazy' || (i.complete && i.naturalWidth))""")
-            if path!='/privacy/':
+            if path not in ('/privacy/','/estimate-terms/'):
                 assert page.locator('#request form').is_visible()
                 assert page.locator('select').is_visible()
-            if os.getenv('AXE_PATH') and w in (390,1440) and path in ('/','/tree-removal/','/privacy/'):
+            if os.getenv('AXE_PATH') and w in (390,1440) and path in ('/','/tree-removal/','/privacy/','/estimate-terms/'):
                 page.add_script_tag(path=os.environ['AXE_PATH'])
                 issues=page.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
                 if issues:errors.append([path,w,issues])

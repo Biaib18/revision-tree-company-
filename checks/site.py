@@ -9,7 +9,7 @@ import re
 root = Path('public')
 origin = 'https://revisiontreecompany.com'
 urls = [item.text for item in ET.parse(root/'sitemap.xml').findall('./{*}url/{*}loc')]
-assert len(set(urls)) == len(urls) == 10
+assert len(set(urls)) == len(urls) == 11
 assert (root/'robots.txt').read_text() == 'User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml\n'
 assert set(root.rglob('index.html')) == {root/url.removeprefix(origin+'/')/'index.html' for url in urls}
 images = [node.text for node in ET.parse(root/'sitemap.xml').findall(
@@ -49,7 +49,17 @@ for path,page in pages.items():
     assert len(set(ids))==len(ids)
     graph=json.loads(re.search(r'<script type="application/ld\+json">(.+?)</script>',page.raw).group(1))['@graph']
     assert graph[0]['telephone']=='+15053010830' and graph[0]['@type']=='LocalBusiness'
-    assert any(t['@type']=='Service' for t in graph) == (path!='/privacy/')
+    assert any(t['@type']=='Service' for t in graph) == (path not in ('/privacy/','/estimate-terms/'))
+    identity = 'SHMURDAA LLC d/b/a Revision Tree Company'
+    assert graph[0]['legalName']=='SHMURDAA LLC' and graph[0]['alternateName']==identity
+    assert f'<strong>{identity}</strong>' in page.raw.split('<footer>')[0]
+    assert f'<strong>{identity}</strong>' in page.raw.split('<footer>')[1]
+    assert page.find('a',href='/estimate-terms/') and page.find('a',href='/privacy/')
+    assert '{{identity}}' not in page.raw
+    if path not in ('/estimate-terms/', '/privacy/'):
+        estimate=page.raw.split('id="request">')[1].split('</section>')[0]
+        assert identity in estimate and 'href="/estimate-terms/"' in estimate
+        assert 'href="/privacy/#estimates"' in estimate and 'does not book a visit' in estimate
     if path in ('/rio-rancho/', '/albuquerque/'):
         assert page.find('input',name='area')[0]['value']==path.strip('/').replace('-',' ').title()
     if path=='/':

@@ -195,8 +195,8 @@ header{width:94%}
 #review-form fieldset label{position:relative;flex:1;margin:5px 0 0}
 #review-form fieldset input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 #review-form fieldset span{display:block;text-align:center;background:white;border:1px solid #ac9687;border-radius:6px;padding:11px 0}
-#review-form input:checked+span{background:#601f2e;color:#ffdf97}
-#review-form input:focus-visible+span{outline:3px solid #913e2d;outline-offset:2px}
+#review-form fieldset input:checked+span{background:#601f2e;color:#ffdf97}
+#review-form fieldset input:focus-visible+span{outline:3px solid #913e2d;outline-offset:2px}
 #review-form .agree{display:flex;gap:10px;align-items:flex-start;font-weight:normal}
 .agree input{width:20px;height:20px;flex:none;accent-color:#601f2e}
 #review-result:empty,#reviews-status:empty{margin:0}
@@ -326,3 +326,50 @@ body:has(#viewer[open]){overflow:hidden}
 .cleanup-pair img{display:block;width:100%;height:auto;border-radius:10px}
 .cleanup-pair figcaption{font-weight:bold;margin-top:6px}
 @media(max-width:850px){.cleanup-example{grid-template-columns:1fr;gap:24px}.cleanup-pair{width:min(100%,550px);margin:auto}}
+
+/* Customer notices */
+.company-line{background:#fff2da;border-bottom:1px solid #e9d7bc;color:#541d2a}
+.company-line .wrap,.company-line .wrap>div{display:flex;align-items:center}
+.company-line .wrap{justify-content:space-between;gap:0 24px;flex-wrap:wrap;padding:6px 0}
+.company-line strong{font:700 1.14rem/1.35 Georgia,serif}
+.company-line .wrap>div{gap:24px}
+.company-line a{padding:10px 0;font-size:.95rem;font-weight:600}
+.request-notice{border-left:3px solid #b55c34;padding-left:14px}
+.request-notice strong{font-size:1rem}
+.request-notice a,.private-feedback a,.policy a:not(.btn){color:#772336;font-weight:600}
+.private-feedback,.policy p+p{margin-top:16px}
+.policy .label{margin-bottom:16px}
+.policy h1{font-size:clamp(2.65rem,6vw,4.6rem);margin-bottom:22px}
+.policy .lead{font-size:1.15rem}
+.policy h2{scroll-margin-top:20px;font-size:clamp(1.7rem,3.2vw,2.2rem);margin-bottom:12px;line-height:1.16}
+.policy li+li{margin-top:8px}
+.policy ul{padding-left:1.3em}
+.policy p,.policy li,.company-contact{overflow-wrap:anywhere}
+.policy h2:target{color:#83283c;text-decoration:underline;text-underline-offset:6px;text-decoration-color:#f0b762}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 1fr 1fr;align-items:start}
+footer .company-contact strong{display:inline-block;max-width:26ch;line-height:1.25;text-wrap:balance}
+@media(max-width:960px){
+ footer .wrap{grid-template-columns:1fr 1fr}
+ .company-line .wrap{justify-content:center;flex-direction:column;padding:14px 0 2px;text-align:center}
+ .company-line strong{font-size:1rem;text-wrap:balance}
+}
+@media(max-width:570px){
+ footer .wrap{grid-template-columns:1fr;gap:16px}
+ footer .wrap>div+div{border-top:1px solid #ffffff42;padding-top:12px}
+ footer .wrap a{padding:4px 0}
+ .company-line .wrap>div{gap:18px}
+ .company-line a{font-size:.9rem}
+ .company-line strong{font-size:.95rem}
+ .policy{padding-top:32px}
+ .policy .lead{font-size:1.06rem}
+ .policy h2{margin-top:30px}
+ body:has(.policy){padding-bottom:0}
+}
+@media print{
+ header,footer,.policy .actions,.skip{display:none}
+ .policy{width:100%;max-width:none;padding:0}
+ body{color:#111;background:white;font-size:11pt}
+ .policy h1{font-size:24pt}
+ .policy h2{font-size:16pt;break-after:avoid}
+ .policy li{break-inside:avoid}
+}

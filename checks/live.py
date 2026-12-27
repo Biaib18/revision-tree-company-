@@ -24,7 +24,8 @@ def check_url(url):
         require('rel="canonical" href="'+url+'"' in body,url+' canonical missing or mismatched')
         require('noindex' not in (headers.get('X-Robots-Tag','')+body).lower(),url+' excluded')
         require('tel:+15053010830' in body,url+' missing phone')
-        require('id="request"' in body or url==base+'privacy/',url+' missing request section')
+        require('id="request"' in body or url in (base+'privacy/',base+'estimate-terms/'),url+' missing request section')
+        require('SHMURDAA LLC d/b/a Revision Tree Company' in body and 'href="/estimate-terms/"' in body and 'href="/privacy/"' in body,url+' missing business or notice link')
         if url==base:
             if '--email-draft' in sys.argv:
                 require('id="email"' in body and 'mailto:fbm.robert@gmail.com' in body,'Email draft missing')

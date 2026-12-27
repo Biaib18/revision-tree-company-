@@ -10,7 +10,7 @@
   if (endpoint) get('photos').hidden = false;
   else {
     send.textContent = 'Prepare review by text';
-    get('photo-guide').textContent += ' Add photos in your messaging app and tap Send to finish. Your phone number stays private.';
+    get('photo-guide').textContent += ' Add photos in your messaging app and tap Send to finish. We receive your phone number but do not publish it.';
   }
   function collection(root, selector, attribute, noun) {
     const cards = [...root.querySelectorAll(selector)];
@@ -126,7 +126,7 @@
     }
     if (!endpoint) {
       const draft = 'Revision Tree review • '+review.display+' • '+review.rating+'/5\n'+review.body+
-        '\nI had this experience and give permission to publish my display name, review and photos.';
+        '\n'+get('review-consent').textContent;
       result.textContent = 'Draft prepared. Send it in Messages to submit. If it didn’t open, text your review to 505-301-0830.';
       const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
       location.href = 'sms:+15053010830'+(ios?'&':'?')+'body='+encodeURIComponent(draft);

@@ -81,3 +81,9 @@ The public business email address is owner-approved. Contact options include cal
 The build includes small WebP previews under public/previews. After changing approved project photos run `sh operations/previews.sh` with Node and ImageMagick installed, review the previews and commit them with the originals. Remove unused previews when retiring a photo. The normal Python build uses checked-in files. The project viewer, direct links and image sitemap use full originals. With scripting disabled the browser loads native linked previews.
 
 Run checks/cleanup.py to verify estimate selection, photo links and urgent call options. Run checks/gallery.py with the local test server to check that gallery files stay off the initial screen, all 27 originals remain accessible and the enlarged images use the original URLs. City pages suggest an editable service location. Emergency work goes directly to the phone line. Estimates are drafts and require the visitor to send them.
+
+### Business identity and customer notices
+
+The builder uses a single legal name and trade name for the service pages, estimate form, structured data, notices and 404. Edit the notice sources in src/terms.html and src/privacy.html. Update the revision date in build.py when publishing changes. Callback and online review disclosures follow the enabled features. Keep the 30-day estimate window in the FAQ and estimate terms consistent with business practice.
+
+Run `python3 checks/notices.py` with the local test server and default draft-only build. This checks links, consent and the exact attempted SMS handoff without sending a review. An optional argument selects the deployed site URL. Run it only on a draft-only site. A website notice cannot substitute for transaction-specific customer paperwork.

@@ -19,15 +19,24 @@ if contact and not re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-
 esc = html.escape
 phone = 'tel:+15053010830'
 company = "Revision Tree Company"
+legal_name = "SHMURDAA LLC"
+identity = f"{legal_name} d/b/a {company}"
+review_endpoint = os.getenv("REVIEW_ENDPOINT", "").strip()
+notices = {
+    "estimate-terms": ("Estimate terms", "terms.html",
+        f"Free estimates, job approval, site access, emergency rates and cancellation information for customers of {identity}."),
+    "privacy": ("Privacy policy", "privacy.html",
+        f"How {identity} handles job inquiries, contact details, reviews and photos, and how to request a correction or removal.")
+}
 locations = ["Albuquerque", "Four Hills", "Rio Rancho", "Bernalillo", "Tijeras", "Edgewood", "Santa Fe"]
 pages = {**services, **areas}
 catalog = json.loads((root / "src/permissions.json").read_text(encoding="utf-8"))
 business = {"@type":"LocalBusiness", "@id":base+"#business", "name":company,
-            "legalName":"SHMURDAA LLC", "alternateName":"SHMURDAA LLC d/b/a Revision Tree Company", "telephone":"+15053010830", "email":"fbm.robert@gmail.com", "url":base,
+            "legalName":legal_name, "alternateName":identity, "telephone":"+15053010830", "email":"fbm.robert@gmail.com", "url":base,
             "logo":base+"pine.svg", "image":base+"sandia.webp",
             "areaServed":[place+", NM" for place in locations]}
 def read(file):
-    return (root / "src" / file).read_text(encoding="utf-8").strip()
+    return (root / "src" / file).read_text(encoding="utf-8").strip().replace("{{identity}}", esc(identity))
 
 def asset(filename):
     # Version the small files shared by all pages so returning visitors can cache them safely.
@@ -58,7 +67,7 @@ def metadata(slug, title, description):
         graph.append({"@type":"BreadcrumbList","itemListElement":[
             {"@type":"ListItem","position":1,"item":base,"name":company},
             {"@type":"ListItem","position":2,"item":url,"name":title.split(" | ")[0]}]})
-    if slug != "privacy":
+    if slug not in notices:
         graph.extend(service(key) for key in ([slug] if slug in services else services))
     if not slug:
         graph.append({"@type":"ImageGallery", "@id":base+"#projects", "name":"Revision Tree Company project gallery",
@@ -123,10 +132,12 @@ def hero(slug):
         help_line = '<p class="help">Immediate danger? Call 911 and stay clear of fallen wires.</p>'
     return f'''<section class="hero {'home' if home else 'sub'}"><div class="wrap"><div class="label">{label}</div>
 <h1>{title}</h1><p>{intro}</p>{proof}<div class="actions">{actions}</div>
-{help_line}</div></section>'''
+{help_line}</div></section>
+<div class="company-line"><div class="wrap"><strong>{identity}</strong>
+<div><a href="/estimate-terms/">Estimate terms</a><a href="/privacy/">Privacy policy</a></div></div></div>'''
 
 def community():
-    endpoint = os.getenv("REVIEW_ENDPOINT","").strip()
+    endpoint = review_endpoint
     if endpoint and not re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]{20,}/exec",endpoint):
         raise ValueError("Expected a published reviews /exec URL")
     data = catalog
@@ -194,11 +205,21 @@ def write_page(slug):
         title = "Tree Service in Albuquerque, NM | "+company
         description = "Call or text Robert at 505-301-0830 for a free tree removal, pruning or stump grinding estimate in Albuquerque, Rio Rancho and surrounding New Mexico communities."
         content = hero(slug) + home_text.replace('<!--WORK-->',community())
-    elif slug == "privacy":
-        title = "Privacy policy | "+company
-        description = "How SHMURDAA LLC d/b/a Revision Tree Company handles estimate inquiries, phone numbers, service locations and tree photos, and how to contact us about your information."
-        web = ("<h2>Online callback requests</h2><p>When you choose Request a callback, Google Apps Script processes your job, area, callback number and notes and sends them to our company inbox. We use short-lived spam counters. No photo upload is required.</p>" if contact else "")
-        content = '<article class="wrap policy block">' + read("privacy.html").replace("<!--WEB-->",web) + '</article>'
+    elif slug in notices:
+        heading, source, description = notices[slug]
+        title = heading + " | " + company
+        body = read(source)
+        if slug == "privacy":
+            callback = ("<h2>Online callback requests</h2><p>Choosing Request a callback submits your service, area, callback number and notes through Google Apps Script to our business inbox. We use short-lived spam counters.</p>" if contact else "")
+            review_method = ("<p>When you submit a review here, Google Apps Script processes your review, permission and optional photos. We use Google Sheets and Drive to store submissions for moderation and notify our business inbox.</p>" if review_endpoint else
+                             "<p>The review form prepares a text message. We receive your number when you send it and do not publish your number with the review.</p>")
+            body = body.replace("<!--WEB-->",callback).replace("<!--REVIEW-METHOD-->", review_method)
+        content = ('<article class="wrap policy block"><div class="label">Customer information</div>' + body +
+                   '<p class="fine">Updated <time datetime="2026-12-27">December 27, 2026</time></p>' +
+                   '<div class="actions"><a class="btn" href="/#request">Request a free estimate</a></div></article>')
+    elif slug == "404":
+        title = "Page not found | " + company
+        content = '<article class="wrap policy block">' + read("404.html") + '</article>'
     else:
         title = pages[slug][1] + " | " + company
         description = pages[slug][2]
@@ -236,7 +257,7 @@ with the cost of adding <a href="/stump-grinding/">stump grinding</a>.</p>
 <div><div class="label">Site access</div><h2>Tell us about tight spaces</h2><p>Let Robert know about gates, walls and overhead wires when you call. Stay clear of damaged trees and power lines.</p><a class="estimate" href="/#projects">See before and after photos</a></div></section>"""
     if slug == "emergency-tree-service":
         job = "Other tree work"
-    form = request_form(job) if slug!="privacy" else ""
+    form = request_form(job) if slug in pages or not slug else ""
     if slug == "emergency-tree-service":
         form = form.replace("Tell Robert about your tree", "For non-urgent work only")
     if slug == "yard-cleanup":
@@ -251,6 +272,8 @@ with the cost of adding <a href="/stump-grinding/">stump grinding</a>.</p>
         mobile = f'<div class="mobile" hidden><a class="btn gold" href="{phone}">Call 505-301-0830 for urgent work</a></div>'
     preloads = '''<link rel="preload" href="/sandia.webp" as="image" media="(min-width:851px)" fetchpriority="high">
 <link rel="preload" href="/sandia-small.webp" as="image" media="(max-width:850px)" fetchpriority="high">''' if form else ""
+    head = ('<title>' + esc(title) + '</title><meta name="robots" content="noindex">'
+            if slug == "404" else metadata(slug,title,description))
     html_doc = f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -259,7 +282,7 @@ with the cost of adding <a href="/stump-grinding/">stump grinding</a>.</p>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="{asset("site.css")}">
 {preloads}
-{metadata(slug,title,description)}
+{head}
 <link rel="icon" href="/pine.svg">{script}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -268,16 +291,18 @@ with the cost of adding <a href="/stump-grinding/">stump grinding</a>.</p>
 <nav aria-label="Main"><a href="/#services">Services</a><a href="/service-area/">Areas</a><a href="/#projects">Photos</a><a href="/#reviews">Reviews</a><a href="/emergency-tree-service/">Emergency</a></nav>
 <a class="btn" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>505-301-0830</a></header>
 <main id="main">{content}{form}</main>
-<footer><div class="wrap"><div><strong>SHMURDAA LLC d/b/a Revision Tree Company</strong><br>Albuquerque, NM<br><a href="{phone}">505-301-0830</a> · <a href="sms:+15053010830">Text Robert</a></div>
-<div>{links(services)}</div><div>{links(areas)} <a href="/#reviews">Customer reviews</a> <a href="/privacy/">Privacy policy</a></div></div></footer>
+<footer><div class="wrap"><div class="company-contact"><strong>{identity}</strong><br>Albuquerque, NM<br><a href="{phone}">505-301-0830</a> · <a href="sms:+15053010830">Text Robert</a><br><a href="mailto:fbm.robert@gmail.com">fbm.robert@gmail.com</a></div>
+<div>{links(services)}</div><div>{links(areas)} <a href="/#reviews">Customer reviews</a></div>
+<div class="notice-links"><a href="/estimate-terms/">Estimate terms</a><a href="/estimate-terms/#cancellation">Cancellation</a><a href="/privacy/">Privacy policy</a><a href="/privacy/#records">Privacy requests</a></div></div></footer>
 {mobile}
 </body></html>
 '''
-    dest = out / slug
-    dest.mkdir(exist_ok=True)
-    (dest / "index.html").write_text(html_doc, encoding="utf-8")
+    dest = out/"404.html" if slug == "404" else out/slug/"index.html"
+    dest.parent.mkdir(exist_ok=True)
+    dest.write_text(html_doc, encoding="utf-8")
 
-slugs = ["", *pages, "privacy"]
+write_page("404")
+slugs = ["", *pages, *notices]
 for slug in slugs:
     write_page(slug)
 (out/"robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: "+base+"sitemap.xml\n")

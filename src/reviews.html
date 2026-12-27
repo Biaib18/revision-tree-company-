@@ -26,6 +26,7 @@
 <div class="split"><div><div class="label">Leave a review</div>
 <h2>How did the job go?</h2>
 <p>Tell your neighbors about your experience with Revision Tree Company. We welcome feedback of every rating.</p>
+<p class="private-feedback">Prefer to keep it private? <a href="mailto:fbm.robert@gmail.com">Email Robert directly</a>.</p>
 </div>
 <div>
 <form id="review-form" hidden>
@@ -35,8 +36,8 @@
 <label hidden aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
 <p id="photo-guide">Leave out contact details, addresses, faces and license plates.</p>
 <label id="photos" hidden>Project photos (optional, up to two)<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photo-guide"></label>
-<label class="agree"><input name="permission" required type="checkbox">I had this experience and give permission to publish my display name, review and any photos I have the right to share.</label>
-<p>We check submissions for spam, privacy and relevance before posting. <a href="/privacy/">Privacy policy</a></p>
+<label class="agree"><input name="permission" required type="checkbox"><span id="review-consent">I had this experience. I give Revision Tree Company permission to publish my display name, rating, comments and any photos I include with this review. I have permission to share them.</span></label>
+<p>We check submissions for spam, privacy and relevance before posting. <a href="/privacy/#photos">Review and photo privacy</a></p>
 <button type="submit" class="btn">Send review</button>
 <p role="status" id="review-result"></p>
 </form>

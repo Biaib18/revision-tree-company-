@@ -20,6 +20,8 @@ with tempfile.TemporaryDirectory() as folder:
         assert ('name="google-site-verification" content="test-in-temporary-build-only"' in p.read_text()) == (p.parent==folder/'public')
         if p.parent.name=='privacy':
             assert 'Google Apps Script' in p.read_text()
+        elif p.parent.name=='estimate-terms':
+            assert 'name="callback"' not in p.read_text()
         else:
             assert 'action="'+endpoint+'"' in p.read_text() and 'name="callback"' in p.read_text()
     print('Callback build test passed, no network requests')
