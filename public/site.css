@@ -35,8 +35,10 @@ h3{font-size:1.65rem;margin:19px 0 12px}
 .gold:hover{background:#ffdb9c;color:#37131b}
 .outline{background:#34132166;border:1px solid #fffaef;padding:13px 22px}
 .block{padding:68px 0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
-.grid article{padding:0 34px;border-left:1px solid #d5c4ad}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid article{display:flex;flex-direction:column;align-items:flex-start}
+.grid .estimate{margin-top:auto}
+.grid article{padding:0 clamp(16px,1.55vw,24px);border-left:1px solid #d5c4ad}
 .grid article:first-child{padding-left:0;border:0}
 .grid article:last-child{padding-right:0}
 article svg{width:54px;height:54px;color:#782639;stroke-width:2.2}
@@ -210,9 +212,9 @@ header{width:94%}
 #viewer img{width:100%;max-height:69vh;object-fit:contain;margin-top:10px}
 #viewer p{margin:4px}
 .site-photo{display:grid;grid-template-columns:minmax(180px,330px) 1fr;align-items:center;gap:clamp(22px,5vw,76px);padding-bottom:56px}
-.site-photo img{width:100%;height:auto;border-radius:12px}
+.site-photo img{display:block;width:100%;height:auto;border-radius:12px}
 .site-photo p{line-height:1.65;max-width:52ch}
-@media(max-width:650px){.site-photo{grid-template-columns:1fr}.site-photo img{max-width:340px;justify-self:center}}
+@media(max-width:650px){.site-photo{grid-template-columns:1fr}.site-photo>a,.site-photo img{max-width:340px;justify-self:center}}
 #projects{margin:0 0 64px}
 #reviews{margin:0 0 54px}
 #community .testimonials article{display:flex;flex-direction:column;margin:0;border-radius:0 0 12px 12px}
@@ -301,3 +303,26 @@ body:has(#viewer[open]){overflow:hidden}
  nav a{font-size:.8125rem}
  #text svg{display:none}
 }
+
+/* Direct phone and photo contact share a row on narrow screens. */
+.hero .actions{max-width:620px}
+.hero .actions .outline{padding-inline:18px}
+@media(max-width:650px){
+ .hero .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .hero .actions .gold{grid-column:1/-1}
+ .hero .actions .outline{padding-inline:5px;gap:7px;font-size:clamp(.875rem,4vw,1rem)}
+}
+@media(max-width:360px){.hero .actions .outline svg{display:none}}
+@media(min-width:851px) and (max-width:1150px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 0}
+ .grid article:nth-child(odd){border:0;padding:0 32px 0 0}
+ .grid article:nth-child(even){padding:0 0 0 32px}
+}
+.cleanup-example{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw;padding-bottom:50px}
+.cleanup-example h2{font-size:clamp(1.95rem,3.2vw,2.8rem);margin-bottom:18px}
+.cleanup-example p+p,.cleanup-example a+p{margin-top:20px}
+.cleanup-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cleanup-pair figure{margin:0}
+.cleanup-pair img{display:block;width:100%;height:auto;border-radius:10px}
+.cleanup-pair figcaption{font-weight:bold;margin-top:6px}
+@media(max-width:850px){.cleanup-example{grid-template-columns:1fr;gap:24px}.cleanup-pair{width:min(100%,550px);margin:auto}}

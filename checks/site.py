@@ -9,7 +9,7 @@ import re
 root = Path('public')
 origin = 'https://revisiontreecompany.com'
 urls = [item.text for item in ET.parse(root/'sitemap.xml').findall('./{*}url/{*}loc')]
-assert len(set(urls)) == len(urls) == 9
+assert len(set(urls)) == len(urls) == 10
 assert (root/'robots.txt').read_text() == 'User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml\n'
 assert set(root.rglob('index.html')) == {root/url.removeprefix(origin+'/')/'index.html' for url in urls}
 images = [node.text for node in ET.parse(root/'sitemap.xml').findall(

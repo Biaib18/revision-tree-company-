@@ -27,6 +27,15 @@ services = {
             ("Check the route into the yard", "Note your narrowest gate opening, steps, slopes and tight turns. Tell Robert about irrigation lines, buried pet fences or nearby utilities. We confirm access and utility clearance before grinding."),
             ("What stays in the ground?", "Grinding breaks up the stump below the surface. Roots can remain beyond the area we grind. Tell us if you plan to pave, replant or put up a fence so we can discuss depth and what to do with the chips.")
         ]),
+    "yard-cleanup": (
+        "Yard cleanup", "Yard cleanup in Albuquerque",
+        "Get a free estimate for yard cleanup and brush hauling in Albuquerque or Rio Rancho. Text Robert a photo of the pile and the route to the driveway.",
+        "Need branches, brush or tumbleweeds hauled away? Send Robert a photo of the pile and tell him which part of the yard needs clearing.",
+        [
+            ("What needs to go?", "Tell us what’s in the pile and what should stay. If you want to keep larger logs for firewood, point them out when you request an estimate. For mixed debris, describe the other materials so we can confirm what we can take."),
+            ("What affects the estimate?", "A pile at the curb takes less time to reach than loose branches behind a narrow gate. Include the number of piles, their approximate height and the distance to the driveway. Mention steps, gravel and any plants along the route."),
+            ("What should I photograph?", "From a safe spot, take one wide photo of the area and another of the path to the street. Include your city or neighborhood. Leave debris where it is and stay away from downed wires or hanging limbs.")
+        ]),
     "emergency-tree-service": (
         "Emergency tree service", "Emergency tree service in Albuquerque",
         "Call Robert at 505-301-0830 for 24/7 emergency tree service in Albuquerque and nearby communities. Stay clear of broken limbs and downed lines. Emergency rates apply.",

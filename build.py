@@ -1,4 +1,5 @@
 """Rebuild the static website from source. Requires Python 3.9+ only."""
+import hashlib
 import html
 import json
 import os
@@ -27,6 +28,11 @@ business = {"@type":"LocalBusiness", "@id":base+"#business", "name":company,
             "areaServed":[place+", NM" for place in locations]}
 def read(file):
     return (root / "src" / file).read_text(encoding="utf-8").strip()
+
+def asset(filename):
+    # Version the small files shared by all pages so returning visitors can cache them safely.
+    version = hashlib.sha256((out / filename).read_bytes()).hexdigest()[:12]
+    return f"/{filename}?v={version}"
 
 def page_url(slug):
     return base + (slug + "/" if slug else "")
@@ -108,9 +114,10 @@ def hero(slug):
             stars = '<span aria-hidden="true">★★★★★</span>' if min(ratings) == 5 else ""
             proof = f'<a class="rating-link" href="#reviews">{stars}{len(ratings)} customer reviews</a>'
     label_estimate = "Get a free estimate"
-    actions = f'''<a class="btn gold" href="#request" data-estimate="{job}"><svg aria-hidden="true"><use href="#msg"/></svg>{label_estimate}</a>
-<a class="btn outline" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>Call Robert</a>'''
-    help_line = '<p class="help"><a href="/emergency-tree-service/">24/7 emergency service</a> · Emergency rates apply.</p>'
+    actions = f'''<a class="btn gold" href="#request" data-estimate="{job}">{label_estimate}</a>
+<a class="btn outline" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>Call Robert</a>
+<a class="btn outline quick-text" href="sms:+15053010830"><svg aria-hidden="true"><use href="#msg"/></svg>Text a photo</a>'''
+    help_line = '<p class="help"><a href="/emergency-tree-service/">24/7 emergency service</a>. Emergency rates apply.</p>'
     if emergency:
         actions = f'<a class="btn gold" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>Call 505-301-0830</a>'
         help_line = '<p class="help">Immediate danger? Call 911 and stay clear of fallen wires.</p>'
@@ -202,8 +209,11 @@ def write_page(slug):
 <p>For branches over a roof or driveway, ask about <a href="/tree-trimming/">trimming and pruning</a>.
 If the whole tree needs to come down, compare <a href="/tree-removal/">removal and haul-away</a>
 with the cost of adding <a href="/stump-grinding/">stump grinding</a>.</p>
+<p>Already have branches on the ground? Ask about <a href="/yard-cleanup/">yard cleanup and brush hauling in {city}</a>.</p>
 <p>For a split trunk or a hanging limb, stay clear and <a href="{phone}">call Robert at 505-301-0830</a>.
 <a href="/emergency-tree-service/">Emergency service</a> is available 24/7. Emergency rates apply.</p></section>"""
+        if slug == "yard-cleanup":
+            content += read("cleanup.html")
         if slug == "tree-removal":
             content += """<section class="wrap"><h2>What affects tree removal cost in Albuquerque?</h2>
 <p>Two trees of the same height can take very different amounts of time to remove. An open yard can allow larger cuts. Over a roof or a block wall, smaller sections may need to be lowered individually. A narrow gate can also lengthen the trip from the tree to the truck.</p>
@@ -222,18 +232,20 @@ with the cost of adding <a href="/stump-grinding/">stump grinding</a>.</p>
 <p>A photo from across the yard helps us see the space between branches, fences and nearby buildings. If it’s safe, include a second photo of the gate or path into the yard.</p>
 <a class="estimate" href="#request">Request a free estimate</a></div></section>"""
     if slug in ('stump-grinding','emergency-tree-service','albuquerque','rio-rancho','service-area'):
-        content += """<section class="wrap site-photo"><img width="450" height="600" loading="lazy" src="/projects/evergreen.jpg" alt="Backyard evergreen beside a block wall">
+        content += """<section class="wrap site-photo"><a href="/projects/evergreen.jpg"><img width="320" height="426" decoding="async" loading="lazy" src="/previews/evergreen.webp" alt="Backyard evergreen beside a block wall"></a>
 <div><div class="label">Site access</div><h2>Tell us about tight spaces</h2><p>Let Robert know about gates, walls and overhead wires when you call. Stay clear of damaged trees and power lines.</p><a class="estimate" href="/#projects">See before and after photos</a></div></section>"""
     if slug == "emergency-tree-service":
         job = "Other tree work"
     form = request_form(job) if slug!="privacy" else ""
     if slug == "emergency-tree-service":
         form = form.replace("Tell Robert about your tree", "For non-urgent work only")
+    if slug == "yard-cleanup":
+        form = form.replace("Tell Robert about your tree", "Tell Robert about your cleanup")
     if slug in ("albuquerque","rio-rancho"):
         form = form.replace('name="area"', f'name="area" value="{areas[slug][0]}"')
-    script = '<script src="/site.js" defer></script>' if form else ""
+    script = f'<script src="{asset("site.js")}" defer></script>' if form else ""
     if not slug:
-        script += '<script src="/reviews.js" defer></script>'
+        script += f'<script src="{asset("reviews.js")}" defer></script>'
     mobile = f'''<div class="mobile" hidden><a class="btn outline" href="{phone}">Call Robert</a><a class="btn gold" href="#request">Free estimate</a></div>''' if form else ""
     if slug == "emergency-tree-service":
         mobile = f'<div class="mobile" hidden><a class="btn gold" href="{phone}">Call 505-301-0830 for urgent work</a></div>'
@@ -245,7 +257,7 @@ with the cost of adding <a href="/stump-grinding/">stump grinding</a>.</p>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://script.google.com https://script.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:">
 <meta name="theme-color" content="#541d2a">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="{asset("site.css")}">
 {preloads}
 {metadata(slug,title,description)}
 <link rel="icon" href="/pine.svg">{script}
@@ -270,7 +282,7 @@ for slug in slugs:
     write_page(slug)
 (out/"robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: "+base+"sitemap.xml\n")
 # Only cleared work photos are intended for image discovery.
-work = [photo["file"] for project in json.loads(read("permissions.json"))["projects"]
+work = [photo["file"] for project in catalog["projects"]
         if project["cleared"] for photo in project["photos"]]
 images = "".join(f"<image:image><image:loc>{esc(base+path)}</image:loc></image:image>"
                  for path in dict.fromkeys(work))

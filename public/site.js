@@ -4,6 +4,18 @@ form.hidden = false;
 const select = form.elements.job;
 const draft = document.querySelector('#draft');
 const feedback = document.querySelector('#feedback');
+const prompts = {
+  'Tree removal': 'How many trees? Any roofs or fences nearby?',
+  'Trimming and pruning': 'Which branches need attention? What do they hang over?',
+  'Stump grinding': 'How many stumps? Approximate width and gate access?',
+  'Yard cleanup': 'What’s in the pile? How far is it from the driveway?',
+  'Other tree work': 'Describe the work and anything that affects access.'
+};
+function updatePrompt() {
+  form.elements.notes.placeholder = prompts[select.value];
+}
+updatePrompt();
+select.addEventListener('change', updatePrompt);
 const clearDraft = () => {
   draft.hidden = true;
   draft.value = '';
@@ -11,7 +23,10 @@ const clearDraft = () => {
 };
 document.querySelectorAll('[data-estimate]').forEach(link => {
   link.addEventListener('click', () => {
-    if (link.dataset.estimate) select.value = link.dataset.estimate;
+    if (link.dataset.estimate) {
+      select.value = link.dataset.estimate;
+      updatePrompt();
+    }
     clearDraft();
     if (link.dataset.estimate) form.elements.area.focus({preventScroll: true});
   });

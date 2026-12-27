@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 for (const userAgent of ['iPhone','Android']) {
   const listeners = {};
   const valid = {reportValidity:()=>true};
-  const form = {elements:{area:valid,notes:valid},addEventListener(){}};
+  const form = {elements:{area:valid,notes:valid,job:{value:'Tree removal',addEventListener(){}}},addEventListener(){}};
   const context = {navigator:{userAgent},window:{},location:{},document:{
     querySelectorAll:()=>[],querySelector:key=>key==='#request form'?form:{addEventListener:(type,fn)=>listeners[key]=fn}
   }, FormData:class{get(name){return {job:'Tree removal',area:'Four Hills',notes:'[TEST] A & B'}[name]}}};
