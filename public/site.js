@@ -13,7 +13,7 @@ document.querySelectorAll('[data-estimate]').forEach(link => {
   link.addEventListener('click', () => {
     if (link.dataset.estimate) select.value = link.dataset.estimate;
     clearDraft();
-    select.focus({preventScroll: true});
+    if (link.dataset.estimate) form.elements.area.focus({preventScroll: true});
   });
 });
 form.addEventListener('input', clearDraft);
@@ -42,7 +42,7 @@ document.querySelector('#copy').addEventListener('click', async () => {
   const text = message();
   try {
     await navigator.clipboard.writeText(text);
-    feedback.textContent = 'Copied. Text your request to 505-301-0830.';
+    feedback.textContent = 'Copied. Paste your request into a text to 505-301-0830 or an email to Robert.';
   } catch {
     draft.value = text;
     draft.hidden = false;

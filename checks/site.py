@@ -49,7 +49,17 @@ for path,page in pages.items():
     assert len(set(ids))==len(ids)
     graph=json.loads(re.search(r'<script type="application/ld\+json">(.+?)</script>',page.raw).group(1))['@graph']
     assert graph[0]['telephone']=='+15053010830' and graph[0]['@type']=='LocalBusiness'
-    assert any(t['@type']=='Service' for t in graph)
+    assert any(t['@type']=='Service' for t in graph) == (path!='/privacy/')
+    if path in ('/rio-rancho/', '/albuquerque/'):
+        assert page.find('input',name='area')[0]['value']==path.strip('/').replace('-',' ').title()
+    if path=='/':
+        previews = page.find('a', **{'class':'shot'})
+        assert len(previews)==len(images)
+        for link in previews:
+            preview = root/link['data-preview'].lstrip('/')
+            original = root/link['href'].lstrip('/')
+            assert origin+link['href'] in images
+            assert link['data-alt'] and 0 < preview.stat().st_size < original.stat().st_size
     for tag,d in page.tags:
         if tag=='img':assert 'alt' in d
         for attr in ('src','href'):

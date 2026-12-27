@@ -1,5 +1,5 @@
 """Optional local browser QA. Start a static server on port 4173 before running."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import os
 import xml.etree.ElementTree as ET
@@ -35,7 +35,7 @@ with sync_playwright() as p:
         page.locator('[name=area]').fill('Four Hills')
         page.locator('[name=notes]').fill('[TEST] No callback needed.')
         page.locator('#copy').click()
-        page.wait_for_function("document.querySelector('#feedback').textContent.includes('Copied')")
+        expect(page.locator("#feedback")).to_contain_text("Copied")
         draft=page.evaluate('navigator.clipboard.readText()')
         assert 'Four Hills' in draft and 'trimming and pruning' in draft and '[TEST]' in draft
         page.locator('summary').last.click()

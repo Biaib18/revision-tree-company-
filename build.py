@@ -20,6 +20,7 @@ phone = 'tel:+15053010830'
 company = "Revision Tree Company"
 locations = ["Albuquerque", "Four Hills", "Rio Rancho", "Bernalillo", "Tijeras", "Edgewood", "Santa Fe"]
 pages = {**services, **areas}
+catalog = json.loads((root / "src/permissions.json").read_text(encoding="utf-8"))
 business = {"@type":"LocalBusiness", "@id":base+"#business", "name":company,
             "legalName":"SHMURDAA LLC", "alternateName":"SHMURDAA LLC d/b/a Revision Tree Company", "telephone":"+15053010830", "email":"fbm.robert@gmail.com", "url":base,
             "logo":base+"pine.svg", "image":base+"sandia.webp",
@@ -38,16 +39,22 @@ def service(slug):
 
 def metadata(slug, title, description):
     url = page_url(slug)
-    graph = [business, {"@type":"WebPage", "url":url, "name":title,
-                        "description":description, "about":{"@id": business["@id"]}}]
-    graph.append({"@type":"WebSite","@id":base+"#website","name":company,"url":base,"publisher":{"@id":business["@id"]}})
+    page = {"@type":"WebPage", "@id":url+"#page", "url":url, "name":title,
+            "description":description, "about":{"@id":business["@id"]},
+            "isPartOf":{"@id":base+"#website"}, "inLanguage":"en-US"}
+    graph = [business, page, {"@type":"WebSite","@id":base+"#website","name":company,
+                              "url":base,"publisher":{"@id":business["@id"]}}]
+    if slug in services:
+        page["mainEntity"] = {"@id":url+"#service"}
+    elif slug in ("albuquerque","rio-rancho"):
+        page["spatialCoverage"] = {"@type":"City", "name":areas[slug][0]+", NM"}
     if slug:
         graph.append({"@type":"BreadcrumbList","itemListElement":[
             {"@type":"ListItem","position":1,"item":base,"name":company},
             {"@type":"ListItem","position":2,"item":url,"name":title.split(" | ")[0]}]})
-    graph.extend(service(key) for key in ([slug] if slug in services else services))
+    if slug != "privacy":
+        graph.extend(service(key) for key in ([slug] if slug in services else services))
     if not slug:
-        catalog=json.loads(read('permissions.json'))
         graph.append({"@type":"ImageGallery", "@id":base+"#projects", "name":"Revision Tree Company project gallery",
                       "image":[{"@type":"ImageObject","contentUrl":base+photo["file"],"caption":photo["alt"]}
                                for job in catalog["projects"] if job["cleared"] for photo in job["photos"]]})
@@ -91,25 +98,31 @@ def hero(slug):
     emergency = slug == "emergency-tree-service"
     job = pages[slug][0] if slug in services and not emergency else ""
     title = "Revision<br>Tree Company" if home else pages[slug][1]
-    intro = ("Tree removal, pruning and stump grinding in Albuquerque, Rio Rancho and the East Mountains."
+    intro = ("Tree removal, trimming and stump grinding in Albuquerque, Rio Rancho and the East Mountains."
              if home else pages[slug][3])
     label = "Albuquerque, New Mexico" if home else ("24/7 storm response" if emergency else "Revision Tree Company")
-    label_estimate = "Get a Free Estimate" if contact else "Text for a Free Estimate"
+    proof = ""
+    if home:
+        ratings = [r["rating"] for r in catalog["reviews"] if r["cleared"]]
+        if ratings:
+            stars = '<span aria-hidden="true">★★★★★</span>' if min(ratings) == 5 else ""
+            proof = f'<a class="rating-link" href="#reviews">{stars}{len(ratings)} customer reviews</a>'
+    label_estimate = "Get a free estimate"
     actions = f'''<a class="btn gold" href="#request" data-estimate="{job}"><svg aria-hidden="true"><use href="#msg"/></svg>{label_estimate}</a>
 <a class="btn outline" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>Call Robert</a>'''
-    help_line = '<p class="help">Storm damage? <a href="/emergency-tree-service/">24/7 emergency tree service</a>. Emergency rates apply.</p>'
+    help_line = '<p class="help"><a href="/emergency-tree-service/">24/7 emergency service</a> · Emergency rates apply.</p>'
     if emergency:
         actions = f'<a class="btn gold" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>Call 505-301-0830</a>'
         help_line = '<p class="help">Immediate danger? Call 911 and stay clear of fallen wires.</p>'
     return f'''<section class="hero {'home' if home else 'sub'}"><div class="wrap"><div class="label">{label}</div>
-<h1>{title}</h1><p>{intro}</p><div class="actions">{actions}</div>
+<h1>{title}</h1><p>{intro}</p>{proof}<div class="actions">{actions}</div>
 {help_line}</div></section>'''
 
 def community():
     endpoint = os.getenv("REVIEW_ENDPOINT","").strip()
     if endpoint and not re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]{20,}/exec",endpoint):
         raise ValueError("Expected a published reviews /exec URL")
-    data=json.loads(read('permissions.json'))
+    data = catalog
     photos, reviews=[], []
     for item in data['projects']:
         kind=item['kind']
@@ -126,7 +139,14 @@ def community():
             alt=esc(photo['alt'])
             label=('Before','After')[pos] if kind=='pair' else ''
             badge=f'<span>{label}</span>' if label else ''
-            images.append(f'<a class="shot" href="/{path}" aria-label="Enlarge {label.lower()} photo of {title}"><img loading="lazy" decoding="async" src="/{path}" alt="{alt}">{badge}</a>')
+            preview = "previews/" + Path(path).stem + ".webp"
+            if not (out/preview).is_file():
+                raise ValueError("Generate approved previews with sh operations/previews.sh")
+            side = label.lower() + " " if label else ""
+            images.append(f'<a class="shot" href="/{path}" aria-label="Enlarge {side}photo of {title}"'
+                          f' data-preview="/{preview}" data-alt="{alt}">'
+                          f'<noscript><img loading="lazy" decoding="async" src="/{preview}" alt="{alt}"></noscript>'
+                          f'{badge}</a>')
         group='field' if kind=='field' else 'comparison'
         label={'pair':'Before &amp; after','original':'Before &amp; after','field':'In the field'}[kind]
         photos.append(f'<article class="work {kind}" data-kind="{group}"><div class="frames">{"".join(images)}</div><div class="work-copy"><small>{label}</small><h3>{title}</h3></div></article>')
@@ -152,7 +172,7 @@ home_text = f'''<section id="services" class="wrap block"><div class="label">Our
 <div class="grid">{cards}</div></section>
 <!--WORK--><section class="area block" id="area"><div class="wrap split"><div><div class="label">Service area</div><h2>Based in Albuquerque</h2></div>
 <div><p>We work in <a href="/albuquerque/">Albuquerque</a>, including Four Hills, and serve <a href="/rio-rancho/">Rio Rancho</a>, Bernalillo, Tijeras, Edgewood and Santa Fe.</p>
-<a class="more" href="/service-area/">Check your service area →</a><br><a class="more" href="#reviews">Read or leave a review →</a></div></div></section>
+<a class="more" href="/service-area/">Check your service area</a><br><a class="more" href="#reviews">Read or leave a review</a></div></div></section>
 <section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
 <a class="btn" href="#request" data-estimate="">Request an Estimate</a></div><div>{read("faq.html")}</div></section>'''
 
@@ -164,7 +184,7 @@ def details(slug):
 def write_page(slug):
     job = pages[slug][0] if slug in services else ""
     if not slug:
-        title = company+" | Tree Service in Albuquerque, NM"
+        title = "Tree Service in Albuquerque, NM | "+company
         description = "Call or text Robert at 505-301-0830 for a free tree removal, pruning or stump grinding estimate in Albuquerque, Rio Rancho and surrounding New Mexico communities."
         content = hero(slug) + home_text.replace('<!--WORK-->',community())
     elif slug == "privacy":
@@ -176,6 +196,14 @@ def write_page(slug):
         title = pages[slug][1] + " | " + company
         description = pages[slug][2]
         content = hero(slug) + details(slug)
+        if slug in ("albuquerque", "rio-rancho"):
+            city = areas[slug][0]
+            content += f"""<section class="wrap local-services"><h2>Tree care in {city}</h2>
+<p>For branches over a roof or driveway, ask about <a href="/tree-trimming/">trimming and pruning</a>.
+If the whole tree needs to come down, compare <a href="/tree-removal/">removal and haul-away</a>
+with the cost of adding <a href="/stump-grinding/">stump grinding</a>.</p>
+<p>For a split trunk or a hanging limb, stay clear and <a href="{phone}">call Robert at 505-301-0830</a>.
+<a href="/emergency-tree-service/">Emergency service</a> is available 24/7. Emergency rates apply.</p></section>"""
         if slug == "tree-removal":
             content += """<section class="wrap"><h2>What affects tree removal cost in Albuquerque?</h2>
 <p>Two trees of the same height can take very different amounts of time to remove. An open yard can allow larger cuts. Over a roof or a block wall, smaller sections may need to be lowered individually. A narrow gate can also lengthen the trip from the tree to the truck.</p>
@@ -188,7 +216,7 @@ def write_page(slug):
             image, caption = (('roof','Tree removal beside a roofline') if slug == 'tree-removal'
                               else ('canopy','Backyard canopy before and after pruning'))
             content += f"""<section class="wrap site-photo">
-<img width="1200" height="900" loading="lazy" decoding="async" src="/projects/{image}.webp"
+<img width="1200" height="900" loading="lazy" decoding="async" src="/previews/{image}.webp"
  alt="{caption}">
 <div><div class="label">Planning your estimate</div><h2>What’s close to the tree?</h2>
 <p>A photo from across the yard helps us see the space between branches, fences and nearby buildings. If it’s safe, include a second photo of the gate or path into the yard.</p>
@@ -196,11 +224,19 @@ def write_page(slug):
     if slug in ('stump-grinding','emergency-tree-service','albuquerque','rio-rancho','service-area'):
         content += """<section class="wrap site-photo"><img width="450" height="600" loading="lazy" src="/projects/evergreen.jpg" alt="Backyard evergreen beside a block wall">
 <div><div class="label">Site access</div><h2>Tell us about tight spaces</h2><p>Let Robert know about gates, walls and overhead wires when you call. Stay clear of damaged trees and power lines.</p><a class="estimate" href="/#projects">See before and after photos</a></div></section>"""
+    if slug == "emergency-tree-service":
+        job = "Other tree work"
     form = request_form(job) if slug!="privacy" else ""
+    if slug == "emergency-tree-service":
+        form = form.replace("Tell Robert about your tree", "For non-urgent work only")
+    if slug in ("albuquerque","rio-rancho"):
+        form = form.replace('name="area"', f'name="area" value="{areas[slug][0]}"')
     script = '<script src="/site.js" defer></script>' if form else ""
     if not slug:
         script += '<script src="/reviews.js" defer></script>'
     mobile = f'''<div class="mobile" hidden><a class="btn outline" href="{phone}">Call Robert</a><a class="btn gold" href="#request">Free estimate</a></div>''' if form else ""
+    if slug == "emergency-tree-service":
+        mobile = f'<div class="mobile" hidden><a class="btn gold" href="{phone}">Call 505-301-0830 for urgent work</a></div>'
     preloads = '''<link rel="preload" href="/sandia.webp" as="image" media="(min-width:851px)" fetchpriority="high">
 <link rel="preload" href="/sandia-small.webp" as="image" media="(max-width:850px)" fetchpriority="high">''' if form else ""
     html_doc = f'''<!doctype html>
@@ -209,14 +245,15 @@ def write_page(slug):
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://script.google.com https://script.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:">
 <meta name="theme-color" content="#541d2a">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-{metadata(slug,title,description)}
+<link rel="stylesheet" href="/site.css">
 {preloads}
-<link rel="icon" href="/pine.svg"><link rel="stylesheet" href="/site.css">{script}
+{metadata(slug,title,description)}
+<link rel="icon" href="/pine.svg">{script}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 {read("icons.html")}
 <header><a class="brand" href="/"><img width="52" height="52" src="/pine.svg" alt=""><span>REVISION<small>TREE COMPANY</small></span></a>
-<nav aria-label="Main"><a href="/#services">Services</a><a href="/service-area/">Service Area</a><a href="/#projects">Projects</a><a href="/#reviews">Reviews</a><a href="/emergency-tree-service/">Emergency</a></nav>
+<nav aria-label="Main"><a href="/#services">Services</a><a href="/service-area/">Areas</a><a href="/#projects">Photos</a><a href="/#reviews">Reviews</a><a href="/emergency-tree-service/">Emergency</a></nav>
 <a class="btn" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>505-301-0830</a></header>
 <main id="main">{content}{form}</main>
 <footer><div class="wrap"><div><strong>SHMURDAA LLC d/b/a Revision Tree Company</strong><br>Albuquerque, NM<br><a href="{phone}">505-301-0830</a> · <a href="sms:+15053010830">Text Robert</a></div>

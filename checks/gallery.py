@@ -12,15 +12,22 @@ with sync_playwright() as pw:
         page.goto('http://127.0.0.1:4173/')
         page.set_default_timeout(6500)
         assert page.locator('#review-form').is_visible()
+        assert page.evaluate("performance.getEntriesByType('resource').every(e=>!e.name.includes('/projects/') && !e.name.includes('/previews/'))")
+        first=page.locator('.shot').first
+        first.scroll_into_view_if_needed()
+        first.locator("img").evaluate("img=>img.decode()")
+        assert first.locator('img').get_attribute('src').startswith('/previews/')
         assert page.locator('.work:visible').count()==3
         page.locator('#projects .expand button').click()
         assert page.locator('.shot:visible').count()==27
         assert page.locator('.pair').count()==8
         assert page.locator('.original').count()==5
         page.locator('.shot').first.click()
-        page.wait_for_function('document.querySelector("#viewer img").naturalWidth>0')
+        page.locator('#viewer img').evaluate('img=>img.decode()')
+        assert page.locator('#viewer img').get_attribute('src')==first.evaluate('a=>a.href')
         page.keyboard.press('ArrowRight')
         assert 'After' in page.inner_text('#photo-title')
+        assert page.locator('#viewer img').get_attribute('src')==page.locator('.shot').nth(1).evaluate('a=>a.href')
         page.click('#back-photo')
         assert 'Before' in page.inner_text('#photo-title')
         page.keyboard.press('Escape')
@@ -46,5 +53,6 @@ with sync_playwright() as pw:
     plain=browser.new_page(java_script_enabled=False)
     plain.goto('http://127.0.0.1:4173/')
     assert plain.locator('.shot:visible').count()==27 and plain.locator('.proof:visible').count()==23
+    assert plain.locator('.shot img:visible').count()==27
     assert not errors,errors
     browser.close()

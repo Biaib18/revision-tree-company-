@@ -75,3 +75,9 @@ The catalog, text, images and native links are static. Local JavaScript provides
 ### Email draft release
 
 The public business email address is owner-approved. Contact options include call, text, copy and email. No automatic server mail is implied. For this mode use `python3 checks/live.py --email-draft`. Run `python3 checks/email_ui.py https://revisiontreecompany.com/ TESTREFERENCE` to verify the mobile and desktop mail handoff. This does not send. Confirm a unique test in the intended inbox separately. Reserve plain checks/live.py for deployments with automatic callback enabled. The XML sitemap includes cleared work photos under the homepage. Submit the nine page locations only to IndexNow.
+
+### Gallery delivery and mobile estimates
+
+The build includes small WebP previews under public/previews. After changing approved project photos run `sh operations/previews.sh` with Node and ImageMagick installed, review the previews and commit them with the originals. Remove unused previews when retiring a photo. The normal Python build uses checked-in files. The project viewer, direct links and image sitemap use full originals. With scripting disabled the browser loads native linked previews.
+
+Run checks/gallery.py with the local test server to check that gallery files stay off the initial screen, all 27 originals remain accessible and the enlarged images use the original URLs. City pages suggest an editable service location. Emergency work goes directly to the phone line. Estimates are drafts and require the visitor to send them.

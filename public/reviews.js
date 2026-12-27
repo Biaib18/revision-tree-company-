@@ -48,6 +48,27 @@
   }
   collection(gallery,'.work','kind','projects');
   collection(get('reviews'),'article[data-year]','year','reviews');
+  // Native lazy loading can request several gallery rows before filtering.
+  // Keep the full-size link usable regardless of preview loading.
+  function loadPreview(link) {
+    const image = new Image();
+    image.alt = link.dataset.alt;
+    image.decoding = 'async';
+    image.src = link.dataset.preview;
+    link.prepend(image);
+  }
+  const previews = grid.querySelectorAll('a[data-preview]');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        loadPreview(entry.target);
+      }
+    }, {rootMargin:'400px 0px'});
+    previews.forEach(link => observer.observe(link));
+  } else previews.forEach(loadPreview);
+
   const full=get('full-photo');
   let group=[],index=0;
   function show(delta){
@@ -56,14 +77,14 @@
     const heading=link.closest('.work')?.querySelector('h3').textContent || 'Project photograph';
     const side=link.querySelector('span')?.textContent;
     get('photo-title').textContent=heading+(side?' · '+side:'');
-    full.alt=get('description').textContent=img.alt;
-    full.src=img.src;
+    full.alt=get('description').textContent=link.dataset.alt || img.alt;
+    full.src=link.href || img.src;
     get('position').textContent=(index+1)+' / '+group.length;
     get('back-photo').disabled=get('next-photo').disabled=group.length<2;
   }
   grid.addEventListener('click',e=>{
     const link=e.target.closest('.shot,button');
-    if(!link || !link.querySelector('img') || !dialog.showModal || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if(!link || !dialog.showModal || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     group=[...grid.querySelectorAll('.work:not([hidden]) .shot, button')];
     index=group.indexOf(link);
