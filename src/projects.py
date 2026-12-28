@@ -31,4 +31,12 @@ examples = {
         "Can equipment reach a hillside lot?",
         "In the East Mountains, a steep gravel approach can affect equipment access. Mention the driveway grade, any tight turns and where a truck can turn around. Ask Robert to confirm travel and availability for your location.",
         "/tree-trimming/", "Plan a trimming visit"),
+    "east-mountains": ("hillside", 540,719,668,890,
+        "What should I photograph on a slope?",
+        "From a safe spot, show the approach from the road and where the driveway levels out. A second view looking across the slope can show the distance between the tree and the parking area.",
+        "#request", "Request an East Mountains estimate"),
+    "when-to-trim-trees": ("canopy", 540,405,1200,900,
+        "Which branches should stay?",
+        "In this before and after photo, you can follow the fence line to see which upper branches came out. For your estimate, try describing the result you want, such as keeping afternoon shade while clearing the top of the fence.",
+        "#request", "Request a pruning estimate"),
 }

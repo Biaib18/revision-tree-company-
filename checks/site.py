@@ -9,7 +9,7 @@ import re
 root = Path('public')
 origin = 'https://revisiontreecompany.com'
 urls = [item.text for item in ET.parse(root/'sitemap.xml').findall('./{*}url/{*}loc')]
-assert len(set(urls)) == len(urls) == 11
+assert len(set(urls)) == len(urls) == 13
 assert (root/'robots.txt').read_text() == 'User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml\n'
 assert set(root.rglob('index.html')) == {root/url.removeprefix(origin+'/')/'index.html' for url in urls}
 page_images = {
@@ -82,7 +82,7 @@ for path,page in pages.items():
         assert graph[1]['mainEntity']['@id'] == graph[0]['@id']
         offers = graph[0]['hasOfferCatalog']['itemListElement']
         assert {item['itemOffered']['@id'] for item in offers} == set(services)
-        for city in ('albuquerque','rio-rancho'):
+        for city in ('albuquerque','rio-rancho','east-mountains','when-to-trim-trees'):
             assert 'href="/'+city+'/"' in main
     elif services:
         assert linked_images
@@ -110,6 +110,15 @@ for path,page in pages.items():
             original = root/link['href'].lstrip('/')
             assert origin+link['href'] in images
             assert link['data-alt'] and 0 < preview.stat().st_size < original.stat().st_size
+    if path == '/when-to-trim-trees/':
+        assert graph[1]['about']['@id'] == origin+'/tree-trimming/#service'
+        assert page.find('a', href=graph[1]['citation'])
+        assert '<option selected>Trimming and pruning</option>' in page.raw
+        assert pages['/tree-trimming/'].find('a', href=path)
+    if path == '/east-mountains/':
+        assert {area['name'] for area in graph[1]['spatialCoverage']} == {'Tijeras, NM','Edgewood, NM'}
+        assert 'value' not in page.find('input',name='area')[0]
+        assert '/east-mountains/' in pages['/service-area/'].raw.split('<footer>')[0]
     for tag,d in page.tags:
         if tag=='img':assert 'alt' in d
         for attr in ('src','href'):
@@ -122,6 +131,8 @@ for path,page in pages.items():
                 assert u.path=='+15053010830'
                 continue
             if d.get("rel")=="canonical":continue
+            if path=='/when-to-trim-trees/' and tag=='a' and d[attr]=='https://pubs.nmsu.edu/_h/H156/index.html':
+                continue
             assert not u.netloc and not u.scheme
             dst = u.path or path
             if dst not in pages:

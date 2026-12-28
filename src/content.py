@@ -75,3 +75,25 @@ areas = {
             ("Bernalillo and Santa Fe", "Call ahead to confirm the next available visit. If several trees need attention, list the work for each one so Robert can review them together. For other locations, text your community to check coverage.")
         ])
 }
+
+areas["east-mountains"] = (
+    "East Mountains", "Tree service in Tijeras and Edgewood",
+    "Get a free estimate for tree removal or trimming in Tijeras and Edgewood, NM. Plan driveway access, firewood and brush hauling with Revision Tree Company.",
+    "We travel from Albuquerque to the East Mountains for tree removal and trimming. Tell Robert where the trees are and whether you want to keep the wood.",
+    [
+        ("Can a truck reach the trees?", "On a steep or winding driveway, the closest place to park may be well below the tree. Tell us about low branches, soft shoulders and the last spot where a truck and trailer can turn around. If the drive is shared, let us know who needs to get through during the work."),
+        ("How much wood should stay?", "For a winter woodpile, point out where you’d like the logs left. Ask about cut lengths before the visit. If you want to compare costs, request one price for leaving the logs and hauling the brush, and another for taking everything away."),
+        ("Which trees should we look at?", "On a larger lot, describe each tree by a landmark and the work you have in mind. For example, you might want clearance over the drive, a dead tree removed near the shed and the trees along the property line left alone.")
+    ])
+
+guides = {
+    "when-to-trim-trees": (
+        "Pruning guide", "When to trim trees in Albuquerque",
+        "January through March is a good time to prune many deciduous trees in Albuquerque. Learn when to trim evergreens and when a damaged limb needs urgent attention.",
+        "For many trees that lose their leaves, plan routine pruning from January through March, before the buds show color. Check the tree as well as the calendar.",
+        [
+            ("Has the tree lost its leaves?", "On a bare tree you can see where branches cross and which limbs reach the roof. If you took a summer photo, bring it to the estimate. It can show which branches shade the patio or a west-facing window when you need that shade most."),
+            ("What about evergreens?", "For routine pruning, New Mexico State University recommends waiting until near the end of dormancy, just before new growth starts. If you’re unsure what kind of tree you have, a photo of the whole tree and its foliage can help Robert plan the visit."),
+            ("What if the buds are opening?", "Once you see color in the swelling buds, the preferred winter window for many deciduous trees has passed. Tell Robert what you want to accomplish. A branch rubbing the roof and a tree you’d like to reshape may call for different timing.")
+        ])
+}

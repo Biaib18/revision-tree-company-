@@ -5,7 +5,7 @@ import json
 import os
 import re
 from pathlib import Path
-from src.content import services, areas
+from src.content import services, areas, guides
 from src.projects import examples
 
 root = Path(__file__).resolve().parent
@@ -30,7 +30,7 @@ notices = {
         f"How {identity} handles job inquiries, contact details, reviews and photos, and how to request a correction or removal.")
 }
 locations = ["Albuquerque", "Four Hills", "Rio Rancho", "Bernalillo", "Tijeras", "Edgewood", "Santa Fe"]
-pages = {**services, **areas}
+pages = {**services, **areas, **guides}
 catalog = json.loads((root / "src/permissions.json").read_text(encoding="utf-8"))
 business = {"@type":"LocalBusiness", "@id":base+"#business", "name":company,
             "legalName":legal_name, "alternateName":identity, "telephone":"+15053010830", "email":"fbm.robert@gmail.com", "url":base,
@@ -87,6 +87,11 @@ def metadata(slug, title, description):
         page["mainEntity"] = {"@id":url+"#service"}
     elif slug in ("albuquerque","rio-rancho"):
         page["spatialCoverage"] = {"@type":"City", "name":areas[slug][0]+", NM"}
+    elif slug == "east-mountains":
+        page["spatialCoverage"] = [{"@type":"Place", "name":town+", NM"} for town in ("Tijeras","Edgewood")]
+    elif slug == "when-to-trim-trees":
+        page["about"] = {"@id":page_url("tree-trimming")+"#service"}
+        page["citation"] = "https://pubs.nmsu.edu/_h/H156/index.html"
     if slug:
         graph.append({"@type":"BreadcrumbList","itemListElement":[
             {"@type":"ListItem","position":1,"item":base,"name":company},
@@ -133,10 +138,15 @@ def request_form(job):
 def links(items):
     return " ".join(f'<a href="/{k}/">{v[0]}</a>' for k,v in items.items())
 
+def estimate_job(slug):
+    if slug == "when-to-trim-trees":
+        return services["tree-trimming"][0]
+    return services[slug][0] if slug in services else ""
+
 def hero(slug):
     home = not slug
     emergency = slug == "emergency-tree-service"
-    job = pages[slug][0] if slug in services and not emergency else ""
+    job = estimate_job(slug) if not emergency else ""
     title = "Tree service in <br>Albuquerque" if home else pages[slug][1]
     intro = ("We remove trees, trim branches, grind stumps and haul away brush in Albuquerque, Rio Rancho and the East Mountains."
              if home else pages[slug][3])
@@ -215,7 +225,7 @@ home_text = f'''<section id="services" class="wrap block"><div class="label">Our
 <div class="grid">{cards}</div></section>
 <section class="area block" id="area"><div class="wrap split"><div><div class="label">Service area</div><h2>Based in Albuquerque, NM</h2></div>
 <div><p>We provide <a href="/albuquerque/">tree care in Albuquerque and Four Hills</a> and
-<a href="/rio-rancho/">tree service in Rio Rancho</a>. We also travel to Bernalillo, Tijeras, Edgewood and Santa Fe.</p>
+<a href="/rio-rancho/">tree service in Rio Rancho</a>. We also travel to <a href="/east-mountains/">Tijeras and Edgewood in the East Mountains</a>, Bernalillo and Santa Fe.</p>
 <a class="more" href="/service-area/">Check your service area</a><br><a class="more" href="#reviews">Read or leave a review</a></div></div></section>
 <!--WORK--><section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
 <a class="btn" href="#request" data-estimate="">Request an Estimate</a></div><div>{read("faq.html")}</div></section>'''
@@ -234,7 +244,7 @@ def project_example(slug):
 <p>{esc(copy)}</p><a class="estimate" href="{link}">{esc(label)}</a></div></section>"""
 
 def write_page(slug):
-    job = pages[slug][0] if slug in services else ""
+    job = estimate_job(slug)
     if not slug:
         title = "Tree Service in Albuquerque, NM | "+company
         description = "Tree removal, trimming, stump grinding and brush hauling in Albuquerque and Rio Rancho, NM. Call or text Revision Tree Company at 505-301-0830 for a free estimate."
@@ -255,15 +265,15 @@ def write_page(slug):
         title = "Page not found | " + company
         content = '<article class="wrap policy block">' + read("404.html") + '</article>'
     else:
-        title = pages[slug][1] + (", NM" if slug in services else "") + " | " + company
+        title = pages[slug][1] + (", NM" if slug in services or slug == "east-mountains" else "") + " | " + company
         description = pages[slug][2]
         content = hero(slug) + details(slug)
-        if slug in ("albuquerque", "rio-rancho", "service-area"):
+        if slug in areas or slug in guides or slug == "tree-trimming":
             content += read(slug + ".html")
         if slug == "yard-cleanup":
             content += read("cleanup.html")
         if slug == "tree-removal":
-            content += """<section class="wrap"><h2>What affects tree removal cost in Albuquerque?</h2>
+            content += """<section class="wrap local-services"><h2>What affects tree removal cost in Albuquerque?</h2>
 <p>Two trees of the same height can take very different amounts of time to remove. An open yard can allow larger cuts. Over a roof or a block wall, smaller sections may need to be lowered individually. A narrow gate can also lengthen the trip from the tree to the truck.</p>
 <p>For a fair comparison, ask each estimator to itemize hauling, cleanup and <a href="/stump-grinding/">stump grinding</a>. If the concern is a single limb, ask whether <a href="/tree-trimming/">selective pruning</a> could address it safely.</p></section>"""
         if slug in examples:
@@ -277,6 +287,8 @@ def write_page(slug):
         form = form.replace("Tell Robert about your tree", "Tell Robert about your cleanup")
     if slug in ("albuquerque","rio-rancho"):
         form = form.replace('name="area"', f'name="area" value="{areas[slug][0]}"')
+    if slug == "east-mountains":
+        form = form.replace('placeholder="e.g. Four Hills"', 'placeholder="e.g. Tijeras or Edgewood"')
     script = f'<script src="{asset("site.js")}" defer></script>' if form else ""
     if not slug:
         script += f'<script src="{asset("reviews.js")}" defer></script>'
