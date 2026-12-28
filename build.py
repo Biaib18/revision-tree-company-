@@ -6,6 +6,7 @@ import os
 import re
 from pathlib import Path
 from src.content import services, areas
+from src.projects import examples
 
 root = Path(__file__).resolve().parent
 out = root / "public"
@@ -35,6 +36,19 @@ business = {"@type":"LocalBusiness", "@id":base+"#business", "name":company,
             "legalName":legal_name, "alternateName":identity, "telephone":"+15053010830", "email":"fbm.robert@gmail.com", "url":base,
             "logo":base+"pine.svg", "image":base+"sandia.webp",
             "areaServed":[place+", NM" for place in locations]}
+cleared_photos = {Path(photo['file']).stem:photo for job in catalog['projects']
+                  if job['cleared'] for photo in job['photos']}
+
+def social_photo(slug):
+    if slug in examples:
+        key, _, _, w, h, *_ = examples[slug]
+    elif slug == "yard-cleanup":
+        key, w, h = "shed-before", 668, 890
+    else:
+        return "sandia.webp", 2172, 724, "Illustration of the Sandia Mountains at sunset, framed by pine trees"
+    photo = cleared_photos[key]
+    return photo["file"], w, h, photo["alt"]
+
 def read(file):
     return (root / "src" / file).read_text(encoding="utf-8").strip().replace("{{identity}}", esc(identity))
 
@@ -57,9 +71,19 @@ def metadata(slug, title, description):
     page = {"@type":"WebPage", "@id":url+"#page", "url":url, "name":title,
             "description":description, "about":{"@id":business["@id"]},
             "isPartOf":{"@id":base+"#website"}, "inLanguage":"en-US"}
+    photo, width, height, alt = social_photo(slug)
+    page["primaryImageOfPage"] = {"@type":"ImageObject", "contentUrl":base+photo,
+                                  "width":width, "height":height, "caption":alt}
     graph = [business, page, {"@type":"WebSite","@id":base+"#website","name":company,
                               "url":base,"publisher":{"@id":business["@id"]}}]
-    if slug in services:
+    if not slug:
+        page["mainEntity"] = {"@id":business["@id"]}
+        # Link the services on the home page to their own canonical pages.
+        graph[0] = {**business, "hasOfferCatalog":{
+            "@type":"OfferCatalog", "name":"Tree services",
+            "itemListElement":[{"@type":"Offer", "itemOffered":{"@id":page_url(key)+"#service"}}
+                               for key in services]}}
+    elif slug in services:
         page["mainEntity"] = {"@id":url+"#service"}
     elif slug in ("albuquerque","rio-rancho"):
         page["spatialCoverage"] = {"@type":"City", "name":areas[slug][0]+", NM"}
@@ -84,10 +108,11 @@ def metadata(slug, title, description):
 <meta property="og:url" content="{url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{company}">
-<meta property="og:image" content="{base}sandia.webp">
-<meta property="og:image:width" content="2172">
-<meta property="og:image:height" content="724">
-<meta property="og:image:alt" content="Illustration of the Sandia Mountains at sunset, framed by pine trees">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:image" content="{base}{photo}">
+<meta property="og:image:width" content="{width}">
+<meta property="og:image:height" content="{height}">
+<meta property="og:image:alt" content="{esc(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{schema}</script>'''
 
@@ -112,10 +137,10 @@ def hero(slug):
     home = not slug
     emergency = slug == "emergency-tree-service"
     job = pages[slug][0] if slug in services and not emergency else ""
-    title = "Revision<br>Tree Company" if home else pages[slug][1]
-    intro = ("Tree removal, trimming and stump grinding in Albuquerque, Rio Rancho and the East Mountains."
+    title = "Tree service in <br>Albuquerque" if home else pages[slug][1]
+    intro = ("We remove trees, trim branches, grind stumps and haul away brush in Albuquerque, Rio Rancho and the East Mountains."
              if home else pages[slug][3])
-    label = "Albuquerque, New Mexico" if home else ("24/7 storm response" if emergency else "Revision Tree Company")
+    label = "24/7 storm response" if emergency else company
     proof = ""
     if home:
         ratings = [r["rating"] for r in catalog["reviews"] if r["cleared"]]
@@ -188,10 +213,11 @@ def community():
 cards = re.sub(r'<button class="estimate"(.*?)</button>', r'<a class="estimate" href="#request"\1</a>', read("cards.html"))
 home_text = f'''<section id="services" class="wrap block"><div class="label">Our services</div><h2>Tree care for your property</h2>
 <div class="grid">{cards}</div></section>
-<!--WORK--><section class="area block" id="area"><div class="wrap split"><div><div class="label">Service area</div><h2>Based in Albuquerque</h2></div>
-<div><p>We work in <a href="/albuquerque/">Albuquerque</a>, including Four Hills, and serve <a href="/rio-rancho/">Rio Rancho</a>, Bernalillo, Tijeras, Edgewood and Santa Fe.</p>
+<section class="area block" id="area"><div class="wrap split"><div><div class="label">Service area</div><h2>Based in Albuquerque, NM</h2></div>
+<div><p>We provide <a href="/albuquerque/">tree care in Albuquerque and Four Hills</a> and
+<a href="/rio-rancho/">tree service in Rio Rancho</a>. We also travel to Bernalillo, Tijeras, Edgewood and Santa Fe.</p>
 <a class="more" href="/service-area/">Check your service area</a><br><a class="more" href="#reviews">Read or leave a review</a></div></div></section>
-<section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
+<!--WORK--><section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
 <a class="btn" href="#request" data-estimate="">Request an Estimate</a></div><div>{read("faq.html")}</div></section>'''
 
 def details(slug):
@@ -199,11 +225,19 @@ def details(slug):
         f'<section class="split"><h2>{esc(head)}</h2><p>{esc(body)}</p></section>'
         for head,body in pages[slug][4]) + '</div>'
 
+def project_example(slug):
+    key, w, h, _, _, title, copy, link, label = examples[slug]
+    photo = cleared_photos[key]
+    return f"""<section class="wrap site-photo">
+<a href="/{photo['file']}"><img width="{w}" height="{h}" decoding="async" loading="lazy" src="/previews/{key}.webp" alt="{esc(photo['alt'])}"></a>
+<div><div class="label">From our projects</div><h2>{esc(title)}</h2>
+<p>{esc(copy)}</p><a class="estimate" href="{link}">{esc(label)}</a></div></section>"""
+
 def write_page(slug):
     job = pages[slug][0] if slug in services else ""
     if not slug:
         title = "Tree Service in Albuquerque, NM | "+company
-        description = "Call or text Robert at 505-301-0830 for a free tree removal, pruning or stump grinding estimate in Albuquerque, Rio Rancho and surrounding New Mexico communities."
+        description = "Tree removal, trimming, stump grinding and brush hauling in Albuquerque and Rio Rancho, NM. Call or text Revision Tree Company at 505-301-0830 for a free estimate."
         content = hero(slug) + home_text.replace('<!--WORK-->',community())
     elif slug in notices:
         heading, source, description = notices[slug]
@@ -221,40 +255,19 @@ def write_page(slug):
         title = "Page not found | " + company
         content = '<article class="wrap policy block">' + read("404.html") + '</article>'
     else:
-        title = pages[slug][1] + " | " + company
+        title = pages[slug][1] + (", NM" if slug in services else "") + " | " + company
         description = pages[slug][2]
         content = hero(slug) + details(slug)
-        if slug in ("albuquerque", "rio-rancho"):
-            city = areas[slug][0]
-            content += f"""<section class="wrap local-services"><h2>Tree care in {city}</h2>
-<p>For branches over a roof or driveway, ask about <a href="/tree-trimming/">trimming and pruning</a>.
-If the whole tree needs to come down, compare <a href="/tree-removal/">removal and haul-away</a>
-with the cost of adding <a href="/stump-grinding/">stump grinding</a>.</p>
-<p>Already have branches on the ground? Ask about <a href="/yard-cleanup/">yard cleanup and brush hauling in {city}</a>.</p>
-<p>For a split trunk or a hanging limb, stay clear and <a href="{phone}">call Robert at 505-301-0830</a>.
-<a href="/emergency-tree-service/">Emergency service</a> is available 24/7. Emergency rates apply.</p></section>"""
+        if slug in ("albuquerque", "rio-rancho", "service-area"):
+            content += read(slug + ".html")
         if slug == "yard-cleanup":
             content += read("cleanup.html")
         if slug == "tree-removal":
             content += """<section class="wrap"><h2>What affects tree removal cost in Albuquerque?</h2>
 <p>Two trees of the same height can take very different amounts of time to remove. An open yard can allow larger cuts. Over a roof or a block wall, smaller sections may need to be lowered individually. A narrow gate can also lengthen the trip from the tree to the truck.</p>
 <p>For a fair comparison, ask each estimator to itemize hauling, cleanup and <a href="/stump-grinding/">stump grinding</a>. If the concern is a single limb, ask whether <a href="/tree-trimming/">selective pruning</a> could address it safely.</p></section>"""
-        if slug == "service-area":
-            content += """<section class="wrap"><h2>Planning a visit outside central Albuquerque</h2>
-<p>For Tijeras and Edgewood, mention steep approaches, unpaved driveways and turnaround space. In Four Hills, a photo showing terraces or retaining walls can help us plan access without driving across landscaping.</p>
-<p>For Bernalillo and Santa Fe, include your community and nearest major intersection when you ask about scheduling. We’ll confirm travel and availability before you plan a visit. See our <a href="/rio-rancho/">Rio Rancho guide</a> for westside estimates.</p></section>"""
-        if slug in ('tree-removal', 'tree-trimming'):
-            image, caption = (('roof','Tree removal beside a roofline') if slug == 'tree-removal'
-                              else ('canopy','Backyard canopy before and after pruning'))
-            content += f"""<section class="wrap site-photo">
-<img width="1200" height="900" loading="lazy" decoding="async" src="/previews/{image}.webp"
- alt="{caption}">
-<div><div class="label">Planning your estimate</div><h2>What’s close to the tree?</h2>
-<p>A photo from across the yard helps us see the space between branches, fences and nearby buildings. If it’s safe, include a second photo of the gate or path into the yard.</p>
-<a class="estimate" href="#request">Request a free estimate</a></div></section>"""
-    if slug in ('stump-grinding','emergency-tree-service','albuquerque','rio-rancho','service-area'):
-        content += """<section class="wrap site-photo"><a href="/projects/evergreen.jpg"><img width="320" height="426" decoding="async" loading="lazy" src="/previews/evergreen.webp" alt="Backyard evergreen beside a block wall"></a>
-<div><div class="label">Site access</div><h2>Tell us about tight spaces</h2><p>Let Robert know about gates, walls and overhead wires when you call. Stay clear of damaged trees and power lines.</p><a class="estimate" href="/#projects">See before and after photos</a></div></section>"""
+        if slug in examples:
+            content += project_example(slug)
     if slug == "emergency-tree-service":
         job = "Other tree work"
     form = request_form(job) if slug in pages or not slug else ""
@@ -306,11 +319,15 @@ slugs = ["", *pages, *notices]
 for slug in slugs:
     write_page(slug)
 (out/"robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: "+base+"sitemap.xml\n")
-# Only cleared work photos are intended for image discovery.
-work = [photo["file"] for project in catalog["projects"]
-        if project["cleared"] for photo in project["photos"]]
-images = "".join(f"<image:image><image:loc>{esc(base+path)}</image:loc></image:image>"
-                 for path in dict.fromkeys(work))
-urls = "\n".join(f"  <url><loc>{page_url(slug)}</loc>{images if not slug else ''}</url>" for slug in slugs)
+# Include each approved original on every page that links to it. Keep review
+# screenshots, artwork and the low-resolution previews out of the image sitemap.
+def sitemap_entry(slug):
+    markup = (out / slug / "index.html").read_text(encoding="utf-8")
+    images = "".join(
+        f'<image:image><image:loc>{esc(base+photo["file"])}</image:loc></image:image>'
+        for photo in cleared_photos.values() if f'href="/{photo["file"]}"' in markup)
+    return f"  <url><loc>{page_url(slug)}</loc>{images}</url>"
+
+urls = "\n".join(map(sitemap_entry, slugs))
 (out/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls+'\n</urlset>\n')
 print(f"Built {len(slugs)} pages. Callback form enabled: {bool(contact)}")

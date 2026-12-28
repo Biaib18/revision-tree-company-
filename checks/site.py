@@ -12,8 +12,12 @@ urls = [item.text for item in ET.parse(root/'sitemap.xml').findall('./{*}url/{*}
 assert len(set(urls)) == len(urls) == 11
 assert (root/'robots.txt').read_text() == 'User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml\n'
 assert set(root.rglob('index.html')) == {root/url.removeprefix(origin+'/')/'index.html' for url in urls}
-images = [node.text for node in ET.parse(root/'sitemap.xml').findall(
-    './{*}url/{*}image/{http://www.google.com/schemas/sitemap-image/1.1}loc')]
+page_images = {
+    item.find('{*}loc').text.removeprefix(origin):
+    [node.text for node in item.findall('./{*}image/{http://www.google.com/schemas/sitemap-image/1.1}loc')]
+    for item in ET.parse(root/'sitemap.xml').findall('./{*}url')
+}
+images = page_images['/']
 projects = json.loads(Path('src/permissions.json').read_text())['projects']
 assert set(images) == {origin+'/'+photo['file'] for project in projects
                        if project['cleared'] for photo in project['photos']}
@@ -31,9 +35,14 @@ class Parsed(HTMLParser):
         return [d for tag,d in self.tags if tag==element and attrs.items()<=d.items()]
 
 pages = {url.removeprefix(origin):Parsed(root/url.removeprefix(origin+'/')/'index.html') for url in urls}
-titles,descs=set(),set()
+titles,descs,headings=set(),set(),set()
 for path,page in pages.items():
     assert len(page.find('h1')) == 1
+    heading = re.search('<h1>(.+?)</h1>',page.raw).group(1).replace('<br>', '').strip()
+    assert heading and heading not in headings
+    headings.add(heading)
+    linked_images = {origin+a['href'] for a in page.find('a') if origin+a.get('href','') in images}
+    assert sorted(page_images[path]) == sorted(linked_images),path
     policy=page.find('meta',**{'http-equiv':'Content-Security-Policy'})[0]['content']
     assert "base-uri 'none'" in policy and "default-src 'self'" in policy
     assert not re.search(r'noindex|nofollow|chatgpt|openai',page.raw,re.I)
@@ -49,6 +58,37 @@ for path,page in pages.items():
     assert len(set(ids))==len(ids)
     graph=json.loads(re.search(r'<script type="application/ld\+json">(.+?)</script>',page.raw).group(1))['@graph']
     assert graph[0]['telephone']=='+15053010830' and graph[0]['@type']=='LocalBusiness'
+    assert graph[0]['name']=='Revision Tree Company' and 'address' not in graph[0]
+    assert set(['Albuquerque, NM','Rio Rancho, NM']) <= set(graph[0]['areaServed'])
+    photo = graph[1]['primaryImageOfPage']
+    assert photo['contentUrl'] == page.find('meta',property='og:image')[0]['content']
+    assert photo['caption'] == page.find('meta',property='og:image:alt')[0]['content']
+    assert (root/photo['contentUrl'].removeprefix(origin+'/')).is_file()
+    if path in ('/', '/estimate-terms/', '/privacy/'):
+        assert photo['contentUrl']==origin+'/sandia.webp'
+    else:
+        assert photo['contentUrl'] in linked_images, path
+    services = {s['@id']:s for s in graph if s['@type']=='Service'}
+    for service in services.values():
+        assert service['provider']['@id'] == graph[0]['@id']
+        assert service['url'].removeprefix(origin) in pages
+    if path in ('/', '/albuquerque/', '/rio-rancho/'):
+        main = page.raw.split('<main id="main">')[1].split('</main>')[0]
+        assert len(services) == 5
+        for item in services.values():
+            assert 'href="'+item['url'].removeprefix(origin)+'"' in main
+    if path=='/':
+        assert heading == "Tree service in Albuquerque"
+        assert graph[1]['mainEntity']['@id'] == graph[0]['@id']
+        offers = graph[0]['hasOfferCatalog']['itemListElement']
+        assert {item['itemOffered']['@id'] for item in offers} == set(services)
+        for city in ('albuquerque','rio-rancho'):
+            assert 'href="/'+city+'/"' in main
+    elif services:
+        assert linked_images
+        if len(services)==1:
+            assert graph[1]['mainEntity']['@id'] == origin+path+'#service'
+            assert graph[1]['mainEntity']['@id'] in services
     assert any(t['@type']=='Service' for t in graph) == (path not in ('/privacy/','/estimate-terms/'))
     identity = 'SHMURDAA LLC d/b/a Revision Tree Company'
     assert graph[0]['legalName']=='SHMURDAA LLC' and graph[0]['alternateName']==identity

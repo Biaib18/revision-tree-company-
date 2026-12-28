@@ -214,6 +214,7 @@ header{width:94%}
 .site-photo{display:grid;grid-template-columns:minmax(180px,330px) 1fr;align-items:center;gap:clamp(22px,5vw,76px);padding-bottom:56px}
 .site-photo img{display:block;width:100%;height:auto;border-radius:12px}
 .site-photo p{line-height:1.65;max-width:52ch}
+.site-photo h2,.local-services h2{font-size:clamp(2rem,3vw,2.8rem);margin-bottom:18px;text-wrap:balance}
 @media(max-width:650px){.site-photo{grid-template-columns:1fr}.site-photo>a,.site-photo img{max-width:340px;justify-self:center}}
 #projects{margin:0 0 64px}
 #reviews{margin:0 0 54px}

@@ -28,7 +28,7 @@ services = {
             ("What stays in the ground?", "Grinding breaks up the stump below the surface. Roots can remain beyond the area we grind. Tell us if you plan to pave, replant or put up a fence so we can discuss depth and what to do with the chips.")
         ]),
     "yard-cleanup": (
-        "Yard cleanup", "Yard cleanup in Albuquerque",
+        "Yard cleanup", "Yard cleanup and brush hauling in Albuquerque",
         "Get a free estimate for yard cleanup and brush hauling in Albuquerque or Rio Rancho. Text Robert a photo of the pile and the route to the driveway.",
         "Need branches, brush or tumbleweeds hauled away? Send Robert a photo of the pile and tell him which part of the yard needs clearing.",
         [
@@ -37,7 +37,7 @@ services = {
             ("What should I photograph?", "From a safe spot, take one wide photo of the area and another of the path to the street. Include your city or neighborhood. Leave debris where it is and stay away from downed wires or hanging limbs.")
         ]),
     "emergency-tree-service": (
-        "Emergency tree service", "Emergency tree service in Albuquerque",
+        "Emergency tree service", "24/7 emergency tree service in Albuquerque",
         "Call Robert at 505-301-0830 for 24/7 emergency tree service in Albuquerque and nearby communities. Stay clear of broken limbs and downed lines. Emergency rates apply.",
         "For a fallen tree, split trunk or hanging branch, call Robert directly, day or night. Emergency rates apply.",
         [
@@ -48,8 +48,8 @@ services = {
 }
 areas = {
     "albuquerque": (
-        "Albuquerque", "Tree service in Albuquerque",
-        "Call Albuquerque-based Revision Tree Company for removal, pruning, stump grinding and storm cleanup in Albuquerque, including Four Hills. Free estimates.",
+        "Albuquerque", "Tree care in Albuquerque and Four Hills",
+        "Plan tree work in Albuquerque and Four Hills. Get a free estimate for trees near homes, narrow side yards, sloped lots and block walls.",
         "Based in Albuquerque, we help homeowners clear branches from roofs, remove unwanted trees and make room for new landscaping.",
         [
             ("Working around your home", "For a backyard tree, show the route from the street to the yard. A side gate, courtyard wall or carport can change how we bring equipment in and take debris out. Tell Robert if the tree also extends over a neighbor’s property."),
@@ -57,21 +57,21 @@ areas = {
             ("Arranging an estimate", "Send your neighborhood, the number of trees and a short description. If you’ll be away, tell us how to identify the right tree. Arrange access by phone instead of sending a gate code through the form.")
         ]),
     "rio-rancho": (
-        "Rio Rancho", "Tree service in Rio Rancho",
+        "Rio Rancho", "Tree service in Rio Rancho, NM",
         "Get a free quote for tree removal, trimming or stump grinding in Rio Rancho, NM. Discuss debris pickup, side-yard access and storm damage with Robert.",
-        "From a single stump by the driveway to a backyard tree leaning over a wall, we’ll help you work out what needs attention.",
+        "Revision Tree Company provides tree removal, trimming, stump grinding and storm cleanup for Rio Rancho homeowners.",
         [
             ("Planning a Rio Rancho visit", "Give us your nearest major cross streets and say whether the tree is in the front, side or back yard. If a block wall separates the yard from an open lot, let us know which entrance we have permission to use."),
             ("Removing a tree in a landscaped yard", "Point out gravel beds, drip lines and any plants you want us to protect. If you’re replacing the tree, ask us to price stump grinding alongside removal and explain where you plan to plant."),
             ("Clearing up after wind damage", "If a broken limb is still hanging, call and stay clear. For loose branches already on the ground away from wires, a wide photo of the pile and its distance from the driveway helps us estimate the cleanup.")
         ]),
     "service-area": (
-        "Service area", "Where we work in New Mexico",
+        "Service area", "Tree service areas in New Mexico",
         "Revision Tree Company serves Albuquerque, Four Hills, Rio Rancho, Bernalillo, Tijeras, Edgewood and Santa Fe. Check availability for tree care at your property.",
         "Tell Robert your community and the nearest cross streets so we can plan a visit from Albuquerque.",
         [
             ("Albuquerque and Rio Rancho", "We work throughout Albuquerque, including Four Hills, and in Rio Rancho. When you contact us about a tree near a boundary wall, describe which side the trunk is on and where we can access the yard."),
-            ("Tijeras and Edgewood", "For East Mountains properties, mention any steep sections, unpaved approaches or narrow turns on the driveway. If you want to keep wood on the property, tell us where we can leave it."),
+            ("Tijeras and Edgewood", "We travel to the East Mountains for tree removal and trimming. If you want to keep firewood, tell us where you’d like the wood left and which branches you want hauled away."),
             ("Bernalillo and Santa Fe", "Call ahead to confirm the next available visit. If several trees need attention, list the work for each one so Robert can review them together. For other locations, text your community to check coverage.")
         ])
 }
