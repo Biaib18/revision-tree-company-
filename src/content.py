@@ -95,5 +95,23 @@ guides = {
             ("Has the tree lost its leaves?", "On a bare tree you can see where branches cross and which limbs reach the roof. If you took a summer photo, bring it to the estimate. It can show which branches shade the patio or a west-facing window when you need that shade most."),
             ("What about evergreens?", "For routine pruning, New Mexico State University recommends waiting until near the end of dormancy, just before new growth starts. If you’re unsure what kind of tree you have, a photo of the whole tree and its foliage can help Robert plan the visit."),
             ("What if the buds are opening?", "Once you see color in the swelling buds, the preferred winter window for many deciduous trees has passed. Tell Robert what you want to accomplish. A branch rubbing the roof and a tree you’d like to reshape may call for different timing.")
+        ]),
+    "tree-removal-cost": (
+        "Removal costs", "Tree removal costs in Albuquerque",
+        "Compare two Albuquerque tree removal quotes, including haul-away, stump grinding and tax. See what affects the price and request a free estimate.",
+        "Have two bids? Compare what each crew will take away, what will stay and how much you’ll pay for the same work.",
+        [
+            ("Why can similar trees cost different amounts?", "Picture two equally tall trees. One stands beside a driveway where the truck can park. The other reaches over a courtyard wall and a tile roof. The second tree may need to come down in smaller sections, with each piece carried through a gate. That extra time can change the price."),
+            ("Does removal include the stump?", "Revision cuts the stump low. If you need the spot for a new walk or fence, ask for a separate price for grinding. Check how deep the crew will grind, who will remove chips and whether any surface roots will remain."),
+            ("Could I save by keeping the wood?", "Ask for two prices, one with all the wood hauled away and one with logs left in a spot you choose. Agree on cut lengths and whether the crew will move the logs. Having the wood split or stacked is a separate question.")
+        ]),
+    "albuquerque-green-waste": (
+        "Branch disposal", "Branch pickup in Albuquerque",
+        "Find Albuquerque green waste pickup rules, branch length limits and drop-off locations. Get a free brush hauling estimate for a pile in your yard.",
+        "For Albuquerque residents, the right choice depends on whether the branches are bagged or bundled at the curb, still in the yard or too large for city pickup.",
+        [
+            ("When does the city pick up green waste?", "Albuquerque offers two residential curbside collection events each year at no extra charge. During an event, set out eligible green waste by 7 a.m. on your regular trash day, at least five feet from your carts. Outside those dates, call 311 to ask about paid pickup and current fees."),
+            ("What goes at the curb?", "The city asks for branches in secure four-foot bundles and leaves, grass and small brush in bags weighing no more than 40 pounds each. Keep stumps, dirt, rocks and construction debris out of the pile. Green waste stays out of the recycling cart."),
+            ("Can I take branches to a drop-off center?", "The city lists Eagle Rock, Don Reservoir and Montessa Park. Branches can be up to eight feet long at these centers. Stumps must be no more than 18 inches across and 18 inches long, with a limit of three per load. Check vehicle limits and fees before you drive over.")
         ])
 }

@@ -31,6 +31,12 @@ notices = {
 }
 locations = ["Albuquerque", "Four Hills", "Rio Rancho", "Bernalillo", "Tijeras", "Edgewood", "Santa Fe"]
 pages = {**services, **areas, **guides}
+guide_services = {
+    "when-to-trim-trees": "tree-trimming",
+    "tree-removal-cost": "tree-removal",
+    "albuquerque-green-waste": "yard-cleanup",
+}
+assert set(guides) == set(guide_services)
 catalog = json.loads((root / "src/permissions.json").read_text(encoding="utf-8"))
 business = {"@type":"LocalBusiness", "@id":base+"#business", "name":company,
             "legalName":legal_name, "alternateName":identity, "telephone":"+15053010830", "email":"fbm.robert@gmail.com", "url":base,
@@ -89,9 +95,14 @@ def metadata(slug, title, description):
         page["spatialCoverage"] = {"@type":"City", "name":areas[slug][0]+", NM"}
     elif slug == "east-mountains":
         page["spatialCoverage"] = [{"@type":"Place", "name":town+", NM"} for town in ("Tijeras","Edgewood")]
-    elif slug == "when-to-trim-trees":
-        page["about"] = {"@id":page_url("tree-trimming")+"#service"}
-        page["citation"] = "https://pubs.nmsu.edu/_h/H156/index.html"
+    elif slug in guides:
+        page["about"] = {"@id":page_url(guide_services[slug])+"#service"}
+        page["spatialCoverage"] = {"@type":"City", "name":"Albuquerque, NM"}
+        if slug == "when-to-trim-trees":
+            page["citation"] = "https://pubs.nmsu.edu/_h/H156/index.html"
+        elif slug == "albuquerque-green-waste":
+            page["citation"] = ["https://www.cabq.gov/solidwaste/green-waste",
+                                "https://www.cabq.gov/solidwaste/trash-collection/trash-drop-off"]
     if slug:
         graph.append({"@type":"BreadcrumbList","itemListElement":[
             {"@type":"ListItem","position":1,"item":base,"name":company},
@@ -139,8 +150,8 @@ def links(items):
     return " ".join(f'<a href="/{k}/">{v[0]}</a>' for k,v in items.items())
 
 def estimate_job(slug):
-    if slug == "when-to-trim-trees":
-        return services["tree-trimming"][0]
+    if slug in guides:
+        return services[guide_services[slug]][0]
     return services[slug][0] if slug in services else ""
 
 def hero(slug):
@@ -243,6 +254,16 @@ def project_example(slug):
 <div><div class="label">From our projects</div><h2>{esc(title)}</h2>
 <p>{esc(copy)}</p><a class="estimate" href="{link}">{esc(label)}</a></div></section>"""
 
+def compare_quotes():
+    rows = []
+    for name in ("Written quote", "Haul-away", "Stump grinding", "Cleanup", "Tax and other fees"):
+        cells = "".join(
+            f'<td><input inputmode="decimal" autocomplete="off" data-bid="{key}" '
+            f'aria-label="Quote {key.upper()}, {name.lower()} in dollars" maxlength="16"></td>'
+            for key in ("a", "b"))
+        rows.append(f'<tr><th scope="row">{name}</th>{cells}</tr>')
+    return read("compare.html").replace("<!--ROWS-->", "".join(rows))
+
 def write_page(slug):
     job = estimate_job(slug)
     if not slug:
@@ -267,7 +288,10 @@ def write_page(slug):
     else:
         title = pages[slug][1] + (", NM" if slug in services or slug == "east-mountains" else "") + " | " + company
         description = pages[slug][2]
-        content = hero(slug) + details(slug)
+        content = hero(slug)
+        if slug == "tree-removal-cost":
+            content += compare_quotes()
+        content += details(slug)
         if slug in areas or slug in guides or slug == "tree-trimming":
             content += read(slug + ".html")
         if slug == "yard-cleanup":
@@ -275,7 +299,8 @@ def write_page(slug):
         if slug == "tree-removal":
             content += """<section class="wrap local-services"><h2>What affects tree removal cost in Albuquerque?</h2>
 <p>Two trees of the same height can take very different amounts of time to remove. An open yard can allow larger cuts. Over a roof or a block wall, smaller sections may need to be lowered individually. A narrow gate can also lengthen the trip from the tree to the truck.</p>
-<p>For a fair comparison, ask each estimator to itemize hauling, cleanup and <a href="/stump-grinding/">stump grinding</a>. If the concern is a single limb, ask whether <a href="/tree-trimming/">selective pruning</a> could address it safely.</p></section>"""
+<p>For a fair comparison, ask each estimator to itemize hauling, cleanup and <a href="/stump-grinding/">stump grinding</a>. If the concern is a single limb, ask whether <a href="/tree-trimming/">selective pruning</a> could address it safely.</p>
+<p>Have two bids? <a href="/tree-removal-cost/">Compare your tree removal quotes</a> with the same cleanup, stump work and taxes included.</p></section>"""
         if slug in examples:
             content += project_example(slug)
     if slug == "emergency-tree-service":
@@ -283,10 +308,12 @@ def write_page(slug):
     form = request_form(job) if slug in pages or not slug else ""
     if slug == "emergency-tree-service":
         form = form.replace("Tell Robert about your tree", "For non-urgent work only")
-    if slug == "yard-cleanup":
+    if job == "Yard cleanup":
         form = form.replace("Tell Robert about your tree", "Tell Robert about your cleanup")
     if slug in ("albuquerque","rio-rancho"):
         form = form.replace('name="area"', f'name="area" value="{areas[slug][0]}"')
+    if slug == "albuquerque-green-waste":
+        form = form.replace('name="area"', 'name="area" value="Albuquerque"')
     if slug == "east-mountains":
         form = form.replace('placeholder="e.g. Four Hills"', 'placeholder="e.g. Tijeras or Edgewood"')
     script = f'<script src="{asset("site.js")}" defer></script>' if form else ""
@@ -297,6 +324,9 @@ def write_page(slug):
         mobile = f'<div class="mobile" hidden><a class="btn gold" href="{phone}">Call 505-301-0830 for urgent work</a></div>'
     preloads = '''<link rel="preload" href="/sandia.webp" as="image" media="(min-width:851px)" fetchpriority="high">
 <link rel="preload" href="/sandia-small.webp" as="image" media="(max-width:850px)" fetchpriority="high">''' if form else ""
+    if slug == "tree-removal-cost":
+        preloads += f'<link rel="stylesheet" href="{asset("compare.css")}">'
+        script += f'<script src="{asset("compare.js")}" defer></script>'
     head = ('<title>' + esc(title) + '</title><meta name="robots" content="noindex">'
             if slug == "404" else metadata(slug,title,description))
     html_doc = f'''<!doctype html>

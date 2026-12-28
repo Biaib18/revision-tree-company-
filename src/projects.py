@@ -39,4 +39,12 @@ examples = {
         "Which branches should stay?",
         "In this before and after photo, you can follow the fence line to see which upper branches came out. For your estimate, try describing the result you want, such as keeping afternoon shade while clearing the top of the fence.",
         "#request", "Request a pruning estimate"),
+    "tree-removal-cost": ("porch-after", 320,426,668,890,
+        "What does a low stump look like?",
+        "Look beside the porch in this finished job. The tree is gone, but a small stump remains above the gravel. If you need the surface clear, include that in the request so you can compare prices for the same result.",
+        "/stump-grinding/", "Plan for stump grinding"),
+    "albuquerque-green-waste": ("limb", 540,719,668,890,
+        "What if a limb is too large to bundle?",
+        "Leave it where it is. If it’s on the ground away from wires and hanging limbs, text Robert a picture from a safe spot. Mention whether a truck can pull up to the pile or the crew will have to carry it through a gate.",
+        "#request", "Request a brush hauling estimate"),
 }
