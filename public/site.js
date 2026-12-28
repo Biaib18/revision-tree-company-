@@ -16,7 +16,10 @@ function updatePrompt() {
 }
 updatePrompt();
 select.addEventListener('change', updatePrompt);
+// Ignore clipboard results after an edit or a newer contact action.
+let draftVersion = 0;
 const clearDraft = () => {
+  draftVersion++;
   draft.hidden = true;
   draft.value = '';
   feedback.textContent = '';
@@ -40,6 +43,7 @@ function message() {
 }
 document.querySelector('#email').addEventListener('click', () => {
   if (!form.elements.area.reportValidity() || !form.elements.notes.reportValidity()) return;
+  clearDraft();
   const subject = 'Revision Tree Company | Estimate request';
   feedback.textContent = 'Press Send in your email app. If it did not open, copy your request and email Robert.';
   location.href = 'mailto:fbm.robert@gmail.com?subject=' + encodeURIComponent(subject) +
@@ -47,6 +51,7 @@ document.querySelector('#email').addEventListener('click', () => {
 });
 document.querySelector('#text').addEventListener('click', () => {
   if (!form.elements.area.reportValidity() || !form.elements.notes.reportValidity()) return;
+  clearDraft();
   feedback.textContent = 'If your messaging app didn’t open, copy your request or call Robert.';
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -54,11 +59,15 @@ document.querySelector('#text').addEventListener('click', () => {
 });
 document.querySelector('#copy').addEventListener('click', async () => {
   if (!form.elements.area.reportValidity() || !form.elements.notes.reportValidity()) return;
+  clearDraft();
+  const version = draftVersion;
   const text = message();
   try {
     await navigator.clipboard.writeText(text);
+    if (version !== draftVersion) return;
     feedback.textContent = 'Copied. Paste your request into a text to 505-301-0830 or an email to Robert.';
   } catch {
+    if (version !== draftVersion) return;
     draft.value = text;
     draft.hidden = false;
     draft.select();
