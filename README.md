@@ -88,6 +88,10 @@ The builder uses a single legal name and trade name for the service pages, estim
 
 Run `python3 checks/notices.py` with the local test server and default draft-only build. This checks links, consent and the exact attempted SMS handoff without sending a review. An optional argument selects the deployed site URL. Run it only on a draft-only site. A website notice cannot substitute for transaction-specific customer paperwork.
 
-### Local bid requests and quote comparisons
+### Estimate checks
 
-Run `node checks/clipboard.test.js` for delayed clipboard results and `python3 checks/guides.py http://127.0.0.1:4173` for city estimate links, property manager requests and both quote comparisons. The trimming and removal pages share a calculator. Edit their extra cost rows in `quote_extras` in build.py. Amounts stay out of estimate messages. The property manager page uses the existing Other tree work option for mixed requests. No new hosting or service credentials are required.
+Run `node checks/clipboard.test.js` for delayed clipboard results and `python3 checks/guides.py http://127.0.0.1:4173` for city estimate links and unsent drafts.
+
+### Brand artwork
+
+The header uses an outlined vector wordmark and a pine emblem. Edit src/wordmark.svg and src/mark.svg, then run python3 build.py. The build creates public/revision.svg and the matching public/pine.svg browser icon. Both work without a font download or external service.

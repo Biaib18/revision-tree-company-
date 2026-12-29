@@ -7,7 +7,7 @@ services = {
         [
             ("Which tree needs to come down?", "Tell Robert where the tree stands and what’s nearby. A tree over a garage needs a different approach from one in an open yard. If there’s more than one tree, label them in your photos or describe them from the street."),
             ("What happens to the wood?", "We cut the stump low. We can haul the branches and wood away, then rake and blow the work area. If you want to keep some wood, tell us where you’d like it left before we price the job."),
-            ("Planning to use the space again?", "A low stump can still get in the way of a path or planting bed. Ask for a separate grinding price so you can compare both options. If only a few branches are causing trouble, ask whether pruning would solve the problem.")
+            ("Planning to use the space again?", "A low stump can still get in the way of a path or planting bed. Tell Robert if you’d like grinding included in the estimate. If only a few branches are causing trouble, ask whether pruning would solve the problem.")
         ]),
     "tree-trimming": (
         "Trimming and pruning", "Tree trimming in Albuquerque",
@@ -82,7 +82,7 @@ areas["east-mountains"] = (
     "We travel from Albuquerque to the East Mountains for tree removal and trimming. Tell Robert where the trees are and whether you want to keep the wood.",
     [
         ("Can a truck reach the trees?", "On a steep or winding driveway, the closest place to park may be well below the tree. Tell us about low branches, soft shoulders and the last spot where a truck and trailer can turn around. If the drive is shared, let us know who needs to get through during the work."),
-        ("How much wood should stay?", "For a winter woodpile, point out where you’d like the logs left. Ask about cut lengths before the visit. If you want to compare costs, request one price for leaving the logs and hauling the brush, and another for taking everything away."),
+        ("How much wood should stay?", "For a winter woodpile, point out where you’d like the logs left. Ask about cut lengths before the visit. We can leave the logs and haul away just the brush."),
         ("Which trees should we look at?", "On a larger lot, describe each tree by a landmark and the work you have in mind. For example, you might want clearance over the drive, a dead tree removed near the shed and the trees along the property line left alone.")
     ])
 
@@ -96,15 +96,6 @@ guides = {
             ("What about evergreens?", "For routine pruning, New Mexico State University recommends waiting until near the end of dormancy, just before new growth starts. If you’re unsure what kind of tree you have, a photo of the whole tree and its foliage can help Robert plan the visit."),
             ("What if the buds are opening?", "Once you see color in the swelling buds, the preferred winter window for many deciduous trees has passed. Tell Robert what you want to accomplish. A branch rubbing the roof and a tree you’d like to reshape may call for different timing.")
         ]),
-    "tree-removal-cost": (
-        "Removal costs", "Tree removal costs in Albuquerque",
-        "Compare two Albuquerque tree removal quotes, including haul-away, stump grinding and tax. See what affects the price and request a free estimate.",
-        "Have two bids? Compare what each crew will take away, what will stay and how much you’ll pay for the same work.",
-        [
-            ("Why can similar trees cost different amounts?", "Picture two equally tall trees. One stands beside a driveway where the truck can park. The other reaches over a courtyard wall and a tile roof. The second tree may need to come down in smaller sections, with each piece carried through a gate. That extra time can change the price."),
-            ("Does removal include the stump?", "Revision cuts the stump low. If you need the spot for a new walk or fence, ask for a separate price for grinding. Check how deep the crew will grind, who will remove chips and whether any surface roots will remain."),
-            ("Could I save by keeping the wood?", "Ask for two prices, one with all the wood hauled away and one with logs left in a spot you choose. Agree on cut lengths and whether the crew will move the logs. Having the wood split or stacked is a separate question.")
-        ]),
     "albuquerque-green-waste": (
         "Branch disposal", "Branch pickup in Albuquerque",
         "Find Albuquerque green waste pickup rules, branch length limits and drop-off locations. Get a free brush hauling estimate for a pile in your yard.",
@@ -115,23 +106,3 @@ guides = {
             ("Can I take branches to a drop-off center?", "The city lists Eagle Rock, Don Reservoir and Montessa Park. Branches can be up to eight feet long at these centers. Stumps must be no more than 18 inches across and 18 inches long, with a limit of three per load. Check vehicle limits and fees before you drive over.")
         ])
 }
-
-guides["tree-trimming-cost"] = (
-    "Trimming costs", "Tree trimming costs in Albuquerque",
-    "Compare Albuquerque tree trimming quotes for roof clearance, deadwood, brush hauling and cleanup. Request a free pruning estimate from Revision Tree Company.",
-    "Does one bid cover just the branch over the roof while the other covers the whole tree? Check the work listed on each quote before comparing prices.",
-    [
-        ("What changes the price?", "A low branch over an open driveway can take less time to clear than one above a tile roof. A crew may need to lower limbs in small pieces and carry them through a narrow gate. A photo from the street helps Robert see both the tree and the way in."),
-        ("How much of the tree needs work?", "For a cottonwood shading the house, you might want to keep the west side full while clearing the chimney. Ask for a price for that clearance alone and a separate amount for removing dead branches elsewhere in the crown."),
-        ("Who takes the branches?", "One estimate may include piling the cuttings beside the driveway. Another may include loading them, hauling them away and blowing off the drive. If you plan to handle disposal yourself, ask how much material you’d be left with.")
-    ])
-
-guides["property-managers"] = (
-    "Property managers", "Tree service for Albuquerque property managers",
-    "Request a tree work bid for rentals, apartment buildings or HOA common areas in Albuquerque or Rio Rancho. List priorities, access needs and cleanup by location.",
-    "Managing a rental, an apartment complex or an HOA in Albuquerque or Rio Rancho? Send Robert a list of the trees that need attention and when you need a bid.",
-    [
-        ("What goes in the bid request?", "Use a landmark for each tree and describe the result you need. For example, clear the branches over the west parking row, keep the shade by the pool and price removal of the dead tree by the mailboxes separately."),
-        ("What needs approval first?", "Separate work you need before the next move-in from items the board can consider later. Mention the board meeting date, who can approve work and any vendor paperwork you need to review before scheduling."),
-        ("Who can arrange access?", "Identify a site contact and a time when the crew can see the trees. Flag parking spaces that may need to be empty, shared gates and entrances that must stay open. Leave tenant names, unit numbers and access codes out of the request.")
-    ])

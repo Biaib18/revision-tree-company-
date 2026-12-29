@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#571a29"/><circle cx="30" cy="30" r="25.5" fill="none" stroke="#ffcf81"/><path fill="#ffcf81" d="M30 7 20 22l6-2-11 13 8-2-12 13 17-4v12h4V40l17 4-12-13 8 2-11-13 6 2Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Revision Tree Company</title>
+<g fill="#ffcf81">
+  <circle cx="32" cy="32" r="32" fill="#571a29"/>
+  <circle cx="45" cy="18" r="5"/>
+  <path d="M29 5Q25 16 18 22L25 20Q19 29 11 33L23 30Q16 39 6 43Q16 43 27 39L26 48H32L31 39Q40 42 49 42Q40 38 34 30L45 33Q37 28 33 20L39 22Q33 16 29 5Z"/>
+  <path d="M11 48Q22 42 35 46Q48 50 60 40Q52 53 37 51Q21 46 11 48"/>
+  <path d="M16 52Q23 50 36 54Q43 56 50 53Q34 64 16 52"/>
+</g>
+</svg>

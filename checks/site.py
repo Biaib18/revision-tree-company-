@@ -9,7 +9,7 @@ import re
 root = Path('public')
 origin = 'https://revisiontreecompany.com'
 urls = [item.text for item in ET.parse(root/'sitemap.xml').findall('./{*}url/{*}loc')]
-assert len(set(urls)) == len(urls) == 17
+assert len(set(urls)) == len(urls) == 14
 assert (root/'robots.txt').read_text() == 'User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml\n'
 assert set(root.rglob('index.html')) == {root/url.removeprefix(origin+'/')/'index.html' for url in urls}
 page_images = {
@@ -37,6 +37,10 @@ class Parsed(HTMLParser):
 pages = {url.removeprefix(origin):Parsed(root/url.removeprefix(origin+'/')/'index.html') for url in urls}
 titles,descs,headings=set(),set(),set()
 for path,page in pages.items():
+    assert not re.search(r'property.managers|\bHOAs?\b|tree-(?:trimming|removal)-cost|data-bid|compare\.(css|js)',page.raw,re.I)
+    logo = page.find('img', alt='Revision Tree Company')
+    assert len(logo)==1 and logo[0]['src'].startswith('/revision.svg?v=')
+    assert page.find('link',rel='icon')[0]['href'].startswith('/pine.svg?v=')
     assert len(page.find('h1')) == 1
     heading = re.search('<h1>(.+?)</h1>',page.raw).group(1).replace('<br>', '').strip()
     assert heading and heading not in headings
@@ -82,7 +86,7 @@ for path,page in pages.items():
         assert graph[1]['mainEntity']['@id'] == graph[0]['@id']
         offers = graph[0]['hasOfferCatalog']['itemListElement']
         assert {item['itemOffered']['@id'] for item in offers} == set(services)
-        for city in ('albuquerque','rio-rancho','east-mountains','when-to-trim-trees','tree-removal-cost','albuquerque-green-waste','tree-trimming-cost','property-managers'):
+        for city in ('albuquerque','rio-rancho','east-mountains','when-to-trim-trees','albuquerque-green-waste'):
             assert 'href="/'+city+'/"' in main
     elif services:
         assert linked_images
@@ -110,20 +114,6 @@ for path,page in pages.items():
             original = root/link['href'].lstrip('/')
             assert origin+link['href'] in images
             assert link['data-alt'] and 0 < preview.stat().st_size < original.stat().st_size
-    if path == '/property-managers/':
-        assert {i['@id'] for i in graph[1]['about']} == set(services)
-        assert '<option selected>Other tree work</option>' in page.raw
-        assert {city['name'] for city in graph[1]['spatialCoverage']} == {'Albuquerque, NM', 'Rio Rancho, NM'}
-    if path == '/tree-trimming-cost/':
-        assert graph[1]['about']['@id'] == origin+'/tree-trimming/#service'
-        assert '<option selected>Trimming and pruning</option>' in page.raw
-        assert pages['/tree-trimming/'].find('a', href=path)
-        assert 'Deadwood removal' in page.raw and 'Stump grinding</th>' not in page.raw
-    if path == '/tree-removal-cost/':
-        assert graph[1]['about']['@id'] == origin+'/tree-removal/#service'
-        assert '<option selected>Tree removal</option>' in page.raw
-        assert pages['/tree-removal/'].find('a', href=path)
-        assert len([tag for tag in page.find('input') if tag.get('data-bid')]) == 10
     if path == '/albuquerque-green-waste/':
         assert graph[1]['about']['@id'] == origin+'/yard-cleanup/#service'
         assert '<option selected>Yard cleanup</option>' in page.raw

@@ -12,9 +12,8 @@ header,footer .wrap{justify-content:space-between;min-height:88px}
 nav{gap:32px}
 nav a,.brand,.btn{text-decoration:none;font-weight:bold}
 nav a{display:inline-flex;align-items:center;min-height:44px;font-size:.96rem}
-.brand{gap:9px;font:900 1.55rem/.98 Georgia;letter-spacing:.02em}
-.brand small{display:block;font:700 .7rem/1.5 Arial;letter-spacing:.16em}
-.brand img{width:52px}
+.brand{flex:none}
+.brand img{display:block;width:218px;height:auto}
 .btn{display:inline-flex;justify-content:center;gap:10px;font-size:1rem;font-weight:700;padding:14px 22px;background:#601f2e;color:white;border-radius:7px}
 .btn:hover{background:#812c3f;color:white}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -69,9 +68,7 @@ input,textarea,select{display:block;padding:10px;width:100%;margin-top:5px;borde
 }
 
 @media(max-width:570px){header{min-height:72px}
-.brand{font-size:1.09rem;gap:5px}
-.brand small{font-size:.5rem}
-.brand img{width:36px}
+.brand img{width:clamp(146px,45vw,192px)}
 header .btn{padding:10px;font-size:.86rem;gap:6px}
 header svg{width:15px}
 .hero .wrap{padding:44px 0 40px}
@@ -111,7 +108,7 @@ header .btn{white-space:nowrap}
 
 @media(max-width:370px){header{width:94%}
 header svg{display:none}
-.brand{font-size:1rem}
+.brand img{width:46vw}
 h1{font-size:2.6rem}
 }
 
@@ -127,7 +124,6 @@ h1{font-size:2.6rem}
 .symbols{position:absolute;width:0;height:0}
 .skip{position:absolute;left:1rem;top:-100px;z-index:3;padding:.8rem;background:white}
 .skip:focus{top:1rem}
-.brand img{height:auto}
 .hero h1{max-width:740px;text-wrap:balance}
 .hero.sub h1,.policy h1{font-size:clamp(2.65rem,5.8vw,5.6rem)}
 .hero.sub .wrap{padding-block:clamp(46px,5vw,72px)}

@@ -33,10 +33,7 @@ locations = ["Albuquerque", "Four Hills", "Rio Rancho", "Bernalillo", "Tijeras",
 pages = {**services, **areas, **guides}
 guide_services = {
     "when-to-trim-trees": "tree-trimming",
-    "tree-removal-cost": "tree-removal",
     "albuquerque-green-waste": "yard-cleanup",
-    "tree-trimming-cost": "tree-trimming",
-    "property-managers": None,
 }
 assert set(guides) == set(guide_services)
 catalog = json.loads((root / "src/permissions.json").read_text(encoding="utf-8"))
@@ -59,6 +56,15 @@ def social_photo(slug):
 
 def read(file):
     return (root / "src" / file).read_text(encoding="utf-8").strip().replace("{{identity}}", esc(identity))
+
+# Keep the header, browser icon and downloadable artwork on the same vector mark.
+def build_brand():
+    mark = read("mark.svg")
+    for name, width, artwork in (("pine.svg", 64, mark),
+                                 ("revision.svg", 258, mark + "\n" + read("wordmark.svg"))):
+        (out / name).write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 64">\n'
+            f'<title>{company}</title>\n{artwork}\n</svg>\n', encoding="utf-8")
 
 def asset(filename):
     # Version the small files shared by all pages so returning visitors can cache them safely.
@@ -97,9 +103,6 @@ def metadata(slug, title, description):
         page["spatialCoverage"] = {"@type":"City", "name":areas[slug][0]+", NM"}
     elif slug == "east-mountains":
         page["spatialCoverage"] = [{"@type":"Place", "name":town+", NM"} for town in ("Tijeras","Edgewood")]
-    elif slug == "property-managers":
-        page["about"] = [{"@id":page_url(key)+"#service"} for key in services]
-        page["spatialCoverage"] = [{"@type":"City", "name":city+", NM"} for city in ("Albuquerque","Rio Rancho")]
     elif slug in guides:
         page["about"] = {"@id":page_url(guide_services[slug])+"#service"}
         page["spatialCoverage"] = {"@type":"City", "name":"Albuquerque, NM"}
@@ -156,7 +159,7 @@ def links(items):
 
 def estimate_job(slug):
     if slug in guides:
-        return services[guide_services[slug]][0] if guide_services[slug] else "Other tree work"
+        return services[guide_services[slug]][0]
     return services[slug][0] if slug in services else ""
 
 def hero(slug):
@@ -242,7 +245,7 @@ home_text = f'''<section id="services" class="wrap block"><div class="label">Our
 <section class="area block" id="area"><div class="wrap split"><div><div class="label">Service area</div><h2>Based in Albuquerque, NM</h2></div>
 <div><p>We provide <a href="/albuquerque/">tree care in Albuquerque and Four Hills</a> and
 <a href="/rio-rancho/">tree service in Rio Rancho</a>. We also travel to <a href="/east-mountains/">Tijeras and Edgewood in the East Mountains</a>, Bernalillo and Santa Fe.</p>
-<a class="more" href="/service-area/">Check your service area</a><br><a class="more" href="/property-managers/">Tree work for property managers and HOAs</a><br><a class="more" href="#reviews">Read or leave a review</a></div></div></section>
+<a class="more" href="/service-area/">Check your service area</a><br><a class="more" href="#reviews">Read or leave a review</a></div></div></section>
 <!--WORK--><section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
 <a class="btn" href="#request" data-estimate="">Request an Estimate</a></div><div>{read("faq.html")}</div></section>'''
 
@@ -263,21 +266,6 @@ def project_example(slug):
 <a href="/{photo['file']}"><img width="{w}" height="{h}" decoding="async" loading="lazy" src="/previews/{key}.webp" alt="{esc(photo['alt'])}"></a>
 <div><div class="label">From our projects</div><h2>{esc(title)}</h2>
 <p>{esc(copy)}</p><a class="estimate" href="{link}"{action}>{esc(label)}</a></div></section>"""
-
-quote_extras = {
-    "tree-removal-cost": ("Haul-away", "Stump grinding"),
-    "tree-trimming-cost": ("Deadwood removal", "Brush hauling"),
-}
-
-def compare_quotes(slug):
-    rows = []
-    for name in ("Written quote", *quote_extras[slug], "Cleanup", "Tax and other fees"):
-        cells = "".join(
-            f'<td><input inputmode="decimal" autocomplete="off" data-bid="{key}" '
-            f'aria-label="Quote {key.upper()}, {name.lower()} in dollars" maxlength="16"></td>'
-            for key in ("a", "b"))
-        rows.append(f'<tr><th scope="row">{name}</th>{cells}</tr>')
-    return read("compare.html").replace("<!--ROWS-->", "".join(rows))
 
 def write_page(slug):
     job = estimate_job(slug)
@@ -304,18 +292,15 @@ def write_page(slug):
         title = pages[slug][1] + (", NM" if slug in services or slug == "east-mountains" else "") + " | " + company
         description = pages[slug][2]
         content = hero(slug)
-        if slug in quote_extras:
-            content += compare_quotes(slug)
         content += details(slug)
         if slug in areas or slug in guides or slug == "tree-trimming":
             content += read(slug + ".html")
         if slug == "yard-cleanup":
             content += read("cleanup.html")
         if slug == "tree-removal":
-            content += """<section class="wrap local-services"><h2>What affects tree removal cost in Albuquerque?</h2>
-<p>Two trees of the same height can take very different amounts of time to remove. An open yard can allow larger cuts. Over a roof or a block wall, smaller sections may need to be lowered individually. A narrow gate can also lengthen the trip from the tree to the truck.</p>
-<p>For a fair comparison, ask each estimator to itemize hauling, cleanup and <a href="/stump-grinding/">stump grinding</a>. If the concern is a single limb, ask whether <a href="/tree-trimming/">selective pruning</a> could address it safely.</p>
-<p>Have two bids? <a href="/tree-removal-cost/">Compare your tree removal quotes</a> with the same cleanup, stump work and taxes included.</p></section>"""
+            content += """<section class="wrap local-services"><h2>Planning a removal in a tight yard</h2>
+<p>A block wall or tile roof can leave very little room to lower a branch. From a safe spot, take one photo of the tree and another of the path to the street. Tell Robert how wide the gate opens and where a truck can park.</p>
+<p>Let us know if you’d like to keep firewood or have everything hauled away. We cut the stump low. If you need the space cleared below ground, ask Robert to include <a href="/stump-grinding/">stump grinding</a> in your estimate.</p></section>"""
         if slug in examples:
             content += project_example(slug)
     if slug == "emergency-tree-service":
@@ -325,12 +310,9 @@ def write_page(slug):
         form = form.replace("Tell Robert about your tree", "For non-urgent work only")
     if job == "Yard cleanup":
         form = form.replace("Tell Robert about your tree", "Tell Robert about your cleanup")
-    if slug == "property-managers":
-        form = form.replace("Tell Robert about your tree", "Request a property estimate")
-        form = form.replace("Choose a service and enter your city or neighborhood.", "List the work by location and include your bid deadline. For several services, choose Other tree work.")
     if slug in ("albuquerque","rio-rancho"):
         form = form.replace('name="area"', f'name="area" value="{areas[slug][0]}"')
-    if slug in ("albuquerque-green-waste","tree-trimming-cost","when-to-trim-trees","tree-removal-cost"):
+    if slug in guides:
         form = form.replace('name="area"', 'name="area" value="Albuquerque"')
     if slug == "east-mountains":
         form = form.replace('placeholder="e.g. Four Hills"', 'placeholder="e.g. Tijeras or Edgewood"')
@@ -342,9 +324,6 @@ def write_page(slug):
         mobile = f'<div class="mobile" hidden><a class="btn gold" href="{phone}">Call 505-301-0830 for urgent work</a></div>'
     preloads = '''<link rel="preload" href="/sandia.webp" as="image" media="(min-width:851px)" fetchpriority="high">
 <link rel="preload" href="/sandia-small.webp" as="image" media="(max-width:850px)" fetchpriority="high">''' if form else ""
-    if slug in quote_extras:
-        preloads += f'<link rel="stylesheet" href="{asset("compare.css")}">'
-        script += f'<script src="{asset("compare.js")}" defer></script>'
     head = ('<title>' + esc(title) + '</title><meta name="robots" content="noindex">'
             if slug == "404" else metadata(slug,title,description))
     html_doc = f'''<!doctype html>
@@ -356,11 +335,11 @@ def write_page(slug):
 <link rel="stylesheet" href="{asset("site.css")}">
 {preloads}
 {head}
-<link rel="icon" href="/pine.svg">{script}
+<link rel="icon" href="{asset("pine.svg")}" type="image/svg+xml">{script}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 {read("icons.html")}
-<header><a class="brand" href="/"><img width="52" height="52" src="/pine.svg" alt=""><span>REVISION<small>TREE COMPANY</small></span></a>
+<header><a class="brand" href="/"><img width="258" height="64" src="{asset("revision.svg")}" alt="{company}"></a>
 <nav aria-label="Main"><a href="/#services">Services</a><a href="/service-area/">Areas</a><a href="/#projects">Photos</a><a href="/#reviews">Reviews</a><a href="/emergency-tree-service/">Emergency</a></nav>
 <a class="btn" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>505-301-0830</a></header>
 <main id="main">{content}{form}</main>
@@ -374,6 +353,7 @@ def write_page(slug):
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(html_doc, encoding="utf-8")
 
+build_brand()
 write_page("404")
 slugs = ["", *pages, *notices]
 for slug in slugs:
