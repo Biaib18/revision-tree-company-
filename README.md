@@ -87,3 +87,7 @@ Run checks/cleanup.py to verify estimate selection, photo links and urgent call 
 The builder uses a single legal name and trade name for the service pages, estimate form, structured data, notices and 404. Edit the notice sources in src/terms.html and src/privacy.html. Update the revision date in build.py when publishing changes. Callback and online review disclosures follow the enabled features. Keep the 30-day estimate window in the FAQ and estimate terms consistent with business practice.
 
 Run `python3 checks/notices.py` with the local test server and default draft-only build. This checks links, consent and the exact attempted SMS handoff without sending a review. An optional argument selects the deployed site URL. Run it only on a draft-only site. A website notice cannot substitute for transaction-specific customer paperwork.
+
+### Local bid requests and quote comparisons
+
+Run `node checks/clipboard.test.js` for delayed clipboard results and `python3 checks/guides.py http://127.0.0.1:4173` for city estimate links, property manager requests and both quote comparisons. The trimming and removal pages share a calculator. Edit their extra cost rows in `quote_extras` in build.py. Amounts stay out of estimate messages. The property manager page uses the existing Other tree work option for mixed requests. No new hosting or service credentials are required.

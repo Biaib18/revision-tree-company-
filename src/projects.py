@@ -26,7 +26,7 @@ examples = {
     "rio-rancho": ("fence", 540,405,1200,900,
         "How do you clear brush along a fence?",
         "Branches can collect between fences after high winds. For debris lying safely on the ground, describe which side you can access and how far it is to the driveway. Ask for a separate price if you also need standing branches trimmed.",
-        "/yard-cleanup/", "Plan brush and debris pickup"),
+        "/yard-cleanup/", "Request a brush pickup estimate"),
     "service-area": ("hillside", 540,719,668,890,
         "Can equipment reach a hillside lot?",
         "In the East Mountains, a steep gravel approach can affect equipment access. Mention the driveway grade, any tight turns and where a truck can turn around. Ask Robert to confirm travel and availability for your location.",
@@ -48,3 +48,12 @@ examples = {
         "Leave it where it is. If it’s on the ground away from wires and hanging limbs, text Robert a picture from a safe spot. Mention whether a truck can pull up to the pile or the crew will have to carry it through a gate.",
         "#request", "Request a brush hauling estimate"),
 }
+
+examples["tree-trimming-cost"] = ("canopy", 540,405,1200,900,
+    "Which limbs are included?",
+    "In this project, the bare limbs above the fence are easy to spot against the sky. For your quote, point out which limbs concern you and include a photo of the whole tree taken from a safe place.",
+    "#request", "Get a free trimming estimate")
+examples["property-managers"] = ("entry", 540,378,1200,840,
+    "What should the entrance look like?",
+    "These photos show the same front walk before and after trimming. For a shared entrance, a photo from the same angle can help a board see what needs clearing and check the result after the work.",
+    "#request", "Request a property estimate")

@@ -35,6 +35,8 @@ guide_services = {
     "when-to-trim-trees": "tree-trimming",
     "tree-removal-cost": "tree-removal",
     "albuquerque-green-waste": "yard-cleanup",
+    "tree-trimming-cost": "tree-trimming",
+    "property-managers": None,
 }
 assert set(guides) == set(guide_services)
 catalog = json.loads((root / "src/permissions.json").read_text(encoding="utf-8"))
@@ -95,6 +97,9 @@ def metadata(slug, title, description):
         page["spatialCoverage"] = {"@type":"City", "name":areas[slug][0]+", NM"}
     elif slug == "east-mountains":
         page["spatialCoverage"] = [{"@type":"Place", "name":town+", NM"} for town in ("Tijeras","Edgewood")]
+    elif slug == "property-managers":
+        page["about"] = [{"@id":page_url(key)+"#service"} for key in services]
+        page["spatialCoverage"] = [{"@type":"City", "name":city+", NM"} for city in ("Albuquerque","Rio Rancho")]
     elif slug in guides:
         page["about"] = {"@id":page_url(guide_services[slug])+"#service"}
         page["spatialCoverage"] = {"@type":"City", "name":"Albuquerque, NM"}
@@ -151,7 +156,7 @@ def links(items):
 
 def estimate_job(slug):
     if slug in guides:
-        return services[guide_services[slug]][0]
+        return services[guide_services[slug]][0] if guide_services[slug] else "Other tree work"
     return services[slug][0] if slug in services else ""
 
 def hero(slug):
@@ -237,7 +242,7 @@ home_text = f'''<section id="services" class="wrap block"><div class="label">Our
 <section class="area block" id="area"><div class="wrap split"><div><div class="label">Service area</div><h2>Based in Albuquerque, NM</h2></div>
 <div><p>We provide <a href="/albuquerque/">tree care in Albuquerque and Four Hills</a> and
 <a href="/rio-rancho/">tree service in Rio Rancho</a>. We also travel to <a href="/east-mountains/">Tijeras and Edgewood in the East Mountains</a>, Bernalillo and Santa Fe.</p>
-<a class="more" href="/service-area/">Check your service area</a><br><a class="more" href="#reviews">Read or leave a review</a></div></div></section>
+<a class="more" href="/service-area/">Check your service area</a><br><a class="more" href="/property-managers/">Tree work for property managers and HOAs</a><br><a class="more" href="#reviews">Read or leave a review</a></div></div></section>
 <!--WORK--><section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
 <a class="btn" href="#request" data-estimate="">Request an Estimate</a></div><div>{read("faq.html")}</div></section>'''
 
@@ -249,14 +254,24 @@ def details(slug):
 def project_example(slug):
     key, w, h, _, _, title, copy, link, label = examples[slug]
     photo = cleared_photos[key]
+    action = ""
+    if slug in ("albuquerque", "rio-rancho"):
+        job = services[link.strip("/")][0]
+        action = f' data-estimate="{esc(job)}"'
+        link = "#request"
     return f"""<section class="wrap site-photo">
 <a href="/{photo['file']}"><img width="{w}" height="{h}" decoding="async" loading="lazy" src="/previews/{key}.webp" alt="{esc(photo['alt'])}"></a>
 <div><div class="label">From our projects</div><h2>{esc(title)}</h2>
-<p>{esc(copy)}</p><a class="estimate" href="{link}">{esc(label)}</a></div></section>"""
+<p>{esc(copy)}</p><a class="estimate" href="{link}"{action}>{esc(label)}</a></div></section>"""
 
-def compare_quotes():
+quote_extras = {
+    "tree-removal-cost": ("Haul-away", "Stump grinding"),
+    "tree-trimming-cost": ("Deadwood removal", "Brush hauling"),
+}
+
+def compare_quotes(slug):
     rows = []
-    for name in ("Written quote", "Haul-away", "Stump grinding", "Cleanup", "Tax and other fees"):
+    for name in ("Written quote", *quote_extras[slug], "Cleanup", "Tax and other fees"):
         cells = "".join(
             f'<td><input inputmode="decimal" autocomplete="off" data-bid="{key}" '
             f'aria-label="Quote {key.upper()}, {name.lower()} in dollars" maxlength="16"></td>'
@@ -289,8 +304,8 @@ def write_page(slug):
         title = pages[slug][1] + (", NM" if slug in services or slug == "east-mountains" else "") + " | " + company
         description = pages[slug][2]
         content = hero(slug)
-        if slug == "tree-removal-cost":
-            content += compare_quotes()
+        if slug in quote_extras:
+            content += compare_quotes(slug)
         content += details(slug)
         if slug in areas or slug in guides or slug == "tree-trimming":
             content += read(slug + ".html")
@@ -310,9 +325,12 @@ def write_page(slug):
         form = form.replace("Tell Robert about your tree", "For non-urgent work only")
     if job == "Yard cleanup":
         form = form.replace("Tell Robert about your tree", "Tell Robert about your cleanup")
+    if slug == "property-managers":
+        form = form.replace("Tell Robert about your tree", "Request a property estimate")
+        form = form.replace("Choose a service and enter your city or neighborhood.", "List the work by location and include your bid deadline. For several services, choose Other tree work.")
     if slug in ("albuquerque","rio-rancho"):
         form = form.replace('name="area"', f'name="area" value="{areas[slug][0]}"')
-    if slug == "albuquerque-green-waste":
+    if slug in ("albuquerque-green-waste","tree-trimming-cost","when-to-trim-trees","tree-removal-cost"):
         form = form.replace('name="area"', 'name="area" value="Albuquerque"')
     if slug == "east-mountains":
         form = form.replace('placeholder="e.g. Four Hills"', 'placeholder="e.g. Tijeras or Edgewood"')
@@ -324,7 +342,7 @@ def write_page(slug):
         mobile = f'<div class="mobile" hidden><a class="btn gold" href="{phone}">Call 505-301-0830 for urgent work</a></div>'
     preloads = '''<link rel="preload" href="/sandia.webp" as="image" media="(min-width:851px)" fetchpriority="high">
 <link rel="preload" href="/sandia-small.webp" as="image" media="(max-width:850px)" fetchpriority="high">''' if form else ""
-    if slug == "tree-removal-cost":
+    if slug in quote_extras:
         preloads += f'<link rel="stylesheet" href="{asset("compare.css")}">'
         script += f'<script src="{asset("compare.js")}" defer></script>'
     head = ('<title>' + esc(title) + '</title><meta name="robots" content="noindex">'

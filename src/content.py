@@ -115,3 +115,23 @@ guides = {
             ("Can I take branches to a drop-off center?", "The city lists Eagle Rock, Don Reservoir and Montessa Park. Branches can be up to eight feet long at these centers. Stumps must be no more than 18 inches across and 18 inches long, with a limit of three per load. Check vehicle limits and fees before you drive over.")
         ])
 }
+
+guides["tree-trimming-cost"] = (
+    "Trimming costs", "Tree trimming costs in Albuquerque",
+    "Compare Albuquerque tree trimming quotes for roof clearance, deadwood, brush hauling and cleanup. Request a free pruning estimate from Revision Tree Company.",
+    "Does one bid cover just the branch over the roof while the other covers the whole tree? Check the work listed on each quote before comparing prices.",
+    [
+        ("What changes the price?", "A low branch over an open driveway can take less time to clear than one above a tile roof. A crew may need to lower limbs in small pieces and carry them through a narrow gate. A photo from the street helps Robert see both the tree and the way in."),
+        ("How much of the tree needs work?", "For a cottonwood shading the house, you might want to keep the west side full while clearing the chimney. Ask for a price for that clearance alone and a separate amount for removing dead branches elsewhere in the crown."),
+        ("Who takes the branches?", "One estimate may include piling the cuttings beside the driveway. Another may include loading them, hauling them away and blowing off the drive. If you plan to handle disposal yourself, ask how much material you’d be left with.")
+    ])
+
+guides["property-managers"] = (
+    "Property managers", "Tree service for Albuquerque property managers",
+    "Request a tree work bid for rentals, apartment buildings or HOA common areas in Albuquerque or Rio Rancho. List priorities, access needs and cleanup by location.",
+    "Managing a rental, an apartment complex or an HOA in Albuquerque or Rio Rancho? Send Robert a list of the trees that need attention and when you need a bid.",
+    [
+        ("What goes in the bid request?", "Use a landmark for each tree and describe the result you need. For example, clear the branches over the west parking row, keep the shade by the pool and price removal of the dead tree by the mailboxes separately."),
+        ("What needs approval first?", "Separate work you need before the next move-in from items the board can consider later. Mention the board meeting date, who can approve work and any vendor paperwork you need to review before scheduling."),
+        ("Who can arrange access?", "Identify a site contact and a time when the crew can see the trees. Flag parking spaces that may need to be empty, shared gates and entrances that must stay open. Leave tenant names, unit numbers and access codes out of the request.")
+    ])
