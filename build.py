@@ -47,7 +47,7 @@ cleared_photos = {Path(photo['file']).stem:photo for job in catalog['projects']
 def social_photo(slug):
     if slug in examples:
         key, _, _, w, h, *_ = examples[slug]
-    elif slug == "yard-cleanup":
+    elif slug in ("yard-cleanup", "junk-removal"):
         key, w, h = "shed-before", 668, 890
     else:
         return "sandia.webp", 2172, 724, "Illustration of the Sandia Mountains at sunset, framed by pine trees"
@@ -97,7 +97,7 @@ def metadata(slug, title, description):
         page["mainEntity"] = {"@id":business["@id"]}
         # Link the services on the home page to their own canonical pages.
         graph[0] = {**business, "hasOfferCatalog":{
-            "@type":"OfferCatalog", "name":"Tree services",
+            "@type":"OfferCatalog", "name":"Tree care and hauling services",
             "itemListElement":[{"@type":"Offer", "itemOffered":{"@id":page_url(key)+"#service"}}
                                for key in services]}}
     elif slug in services:
@@ -173,7 +173,7 @@ def hero(slug):
     emergency = slug == "emergency-tree-service"
     job = estimate_job(slug) if not emergency else ""
     title = "Tree service in <br><em>Albuquerque</em>" if home else esc(pages[slug][1])
-    intro = ("Tree removal, trimming, stump grinding and brush hauling for Albuquerque, Rio Rancho and the East Mountains."
+    intro = ("Tree removal, trimming, stump grinding, yard cleanup and junk removal in Albuquerque, Rio Rancho and the East Mountains."
              if home else esc(pages[slug][3]))
     label = "24/7 storm response" if emergency else company
     eyebrow = f'<div class="label">{label}</div>'
@@ -185,7 +185,7 @@ def hero(slug):
             eyebrow = f'<a class="rating-link" href="#reviews">{stars}<b>{average:.1f}</b><span>{len(ratings)} customer reviews</span></a>'
     actions = f'''<a class="btn gold" href="#request" data-estimate="{job}">Get a free estimate {icon("arrow")}</a>
 <a class="btn outline quick-text" href="sms:+15053010830">{icon("msg")} Text a photo</a>'''
-    help_line = f'''<p class="help">{icon("time")} <a href="/emergency-tree-service/">24/7 emergency service</a><span>·</span><a href="{phone}">Call Robert</a></p>'''
+    help_line = f'''<p class="help">{icon("time")} <a href="/emergency-tree-service/">24/7 tree emergencies</a><span>·</span><a href="{phone}">Call Robert</a></p>'''
     if emergency:
         actions = f'<a class="btn gold" href="{phone}">{icon("phone")} Call 505-301-0830</a>'
         help_line = '<p class="help">Immediate danger? Call 911 and stay clear of fallen wires.</p>'
@@ -250,7 +250,7 @@ home_text = f'''<section id="services" class="wrap block">
 <!--WORK-->
 <section class="area" id="area"><div class="wrap split block">
 <div><div class="label">Service area</div><h2>Rooted in Albuquerque</h2>
-<p>From Four Hills to Rio Rancho, we travel across central New Mexico for tree work. Call Robert to check availability for your neighborhood.</p>
+<p>From Four Hills to Rio Rancho, we travel across central New Mexico for tree care and hauling. Call Robert to check availability for your neighborhood.</p>
 <a class="more" href="/service-area/">Check your service area {icon("arrow")}</a></div>
 <div class="places">
 <a href="/albuquerque/">{icon("pin")} Albuquerque &amp; Four Hills {icon("arrow")}</a>
@@ -283,7 +283,7 @@ def write_page(slug):
     job = estimate_job(slug)
     if not slug:
         title = "Tree Service in Albuquerque, NM | "+company
-        description = "Tree removal, trimming, stump grinding and brush hauling in Albuquerque and Rio Rancho, NM. Call or text Revision Tree Company at 505-301-0830 for a free estimate."
+        description = "Tree removal, trimming, stump grinding, brush hauling and junk removal in Albuquerque and Rio Rancho, NM. Call or text 505-301-0830 for a free estimate."
         content = hero(slug) + home_text.replace('<!--WORK-->',community())
     elif slug in notices:
         heading, source, description = notices[slug]
@@ -295,7 +295,7 @@ def write_page(slug):
                              "<p>The review form prepares a text message. We receive your number when you send it and do not publish your number with the review.</p>")
             body = body.replace("<!--WEB-->",callback).replace("<!--REVIEW-METHOD-->", review_method)
         content = ('<article class="wrap policy block"><div class="label">Customer information</div>' + body +
-                   '<p class="fine">Updated <time datetime="2026-12-27">December 27, 2026</time></p>' +
+                   '<p class="fine">Updated <time datetime="2026-12-30">December 30, 2026</time></p>' +
                    '<div class="actions"><a class="btn" href="/#request">Request a free estimate</a></div></article>')
     elif slug == "404":
         title = "Page not found | " + company
@@ -307,8 +307,9 @@ def write_page(slug):
         content += details(slug)
         if slug in areas or slug in guides or slug == "tree-trimming":
             content += read(slug + ".html")
-        if slug == "yard-cleanup":
-            content += read("cleanup.html")
+        if slug in ("yard-cleanup", "junk-removal"):
+            content += read("cleanup.html" if slug == "yard-cleanup" else "junk-removal.html").replace(
+                "{{shed_photos}}", read("shed-photos.html"))
         if slug == "tree-removal":
             content += """<section class="wrap local-services"><h2>Planning a removal in a tight yard</h2>
 <p>A block wall or tile roof can leave very little room to lower a branch. From a safe spot, take one photo of the tree and another of the path to the street. Tell Robert how wide the gate opens and where a truck can park.</p>
@@ -319,9 +320,7 @@ def write_page(slug):
         job = "Other tree work"
     form = request_form(job) if slug in pages or not slug else ""
     if slug == "emergency-tree-service":
-        form = form.replace("Tell Robert about your tree", "For non-urgent work only")
-    if job == "Yard cleanup":
-        form = form.replace("Tell Robert about your tree", "Tell Robert about your cleanup")
+        form = form.replace("Tell Robert about the job", "For non-urgent work only")
     if slug in ("albuquerque","rio-rancho"):
         form = form.replace('name="area"', f'name="area" value="{areas[slug][0]}"')
     if slug in guides:

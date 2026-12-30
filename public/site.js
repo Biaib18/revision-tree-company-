@@ -9,6 +9,7 @@ const prompts = {
   'Trimming and pruning': 'Which branches need attention? What do they hang over?',
   'Stump grinding': 'How many stumps? Approximate width and gate access?',
   'Yard cleanup': 'What’s in the pile? How far is it from the driveway?',
+  'Junk removal': 'What items need hauling? Any stairs, gates or heavy items?',
   'Other tree work': 'Describe the work and anything that affects access.'
 };
 function updatePrompt() {

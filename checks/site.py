@@ -9,7 +9,7 @@ import re
 root = Path('public')
 origin = 'https://revisiontreecompany.com'
 urls = [item.text for item in ET.parse(root/'sitemap.xml').findall('./{*}url/{*}loc')]
-assert len(set(urls)) == len(urls) == 14
+assert len(set(urls)) == len(urls) == 15
 assert (root/'robots.txt').read_text() == 'User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml\n'
 assert set(root.rglob('index.html')) == {root/url.removeprefix(origin+'/')/'index.html' for url in urls}
 page_images = {
@@ -78,7 +78,8 @@ for path,page in pages.items():
         assert service['url'].removeprefix(origin) in pages
     if path in ('/', '/albuquerque/', '/rio-rancho/'):
         main = page.raw.split('<main id="main">')[1].split('</main>')[0]
-        assert len(services) == 5
+        assert len(services) == 6
+        assert services[origin+'/junk-removal/#service']['name']=='Junk removal'
         for item in services.values():
             assert 'href="'+item['url'].removeprefix(origin)+'"' in main
     if path=='/':
@@ -102,6 +103,7 @@ for path,page in pages.items():
     assert '{{identity}}' not in page.raw
     if path not in ('/estimate-terms/', '/privacy/'):
         estimate=page.raw.split('id="request">')[1].split('</section>')[0]
+        assert re.search(r'<option(?: selected)?>Junk removal</option>', estimate)
         assert identity in estimate and 'href="/estimate-terms/"' in estimate
         assert 'href="/privacy/#estimates"' in estimate and 'does not book a visit' in estimate
     if path in ('/rio-rancho/', '/albuquerque/'):
@@ -114,6 +116,9 @@ for path,page in pages.items():
             original = root/link['href'].lstrip('/')
             assert origin+link['href'] in images
             assert link['data-alt'] and 0 < preview.stat().st_size < original.stat().st_size
+    if path == '/junk-removal/':
+        assert '<option selected>Junk removal</option>' in page.raw
+        assert set(linked_images) == {origin+'/projects/shed-'+stage+'.webp' for stage in ('before','after')}
     if path == '/albuquerque-green-waste/':
         assert graph[1]['about']['@id'] == origin+'/yard-cleanup/#service'
         assert '<option selected>Yard cleanup</option>' in page.raw

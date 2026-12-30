@@ -2,7 +2,7 @@
 // Set ESTIMATE_TO in Script Properties, then authorize sendMailTest manually.
 const ROOT = 'https://revisiontreecompany.com/';
 const PROBLEM = 'We could not send this request. Please call or text Robert at 505-301-0830.';
-const JOBS = ['Tree removal', 'Trimming and pruning', 'Stump grinding', 'Yard cleanup', 'Other tree work'];
+const JOBS = ['Tree removal', 'Trimming and pruning', 'Stump grinding', 'Yard cleanup', 'Junk removal', 'Other tree work'];
 function recipient() {
   const address = PropertiesService.getScriptProperties().getProperty('ESTIMATE_TO');
   if (!address || !/^[^\s,;@]+@[^\s,;@]+\.[^\s,;@]+$/.test(address)) throw new Error('Check ESTIMATE_TO');

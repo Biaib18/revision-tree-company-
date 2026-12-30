@@ -30,7 +30,7 @@ with sync_playwright() as p:
             if path not in ('/privacy/','/estimate-terms/'):
                 assert page.locator('#request form').is_visible()
                 assert page.locator('select').is_visible()
-            if os.getenv('AXE_PATH') and w in (390,1440) and path in ('/','/tree-removal/','/privacy/','/estimate-terms/'):
+            if os.getenv('AXE_PATH') and w in (390,1440) and path in ('/','/tree-removal/','/junk-removal/','/privacy/','/estimate-terms/'):
                 page.add_script_tag(url=base+'/qa-axe.js')
                 issues=page.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
                 if issues:errors.append([path,w,issues])

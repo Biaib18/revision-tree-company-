@@ -26,6 +26,9 @@ for(let i=1;i<=11;i++) assert.match(post({callback:String(5055550100+i)}),/Reque
 assert.match(post({callback:'5055550199'}),/could not send/);
 assert.equal(sent.length,12);
 cache.clear();
+assert.match(post({job:'Junk removal'}),/Request submitted/);
+assert.match(sent.at(-1)[2],/Service: Junk removal/);
+cache.clear();
 app.MailApp.sendEmail=()=>{throw Error('offline')};
 assert.match(post({}),/could not send/);
 console.log('Passed mail validation, routing, spam, throttling and error simulation. No real messages sent.');

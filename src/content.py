@@ -36,6 +36,15 @@ services = {
             ("What affects the estimate?", "A pile at the curb takes less time to reach than loose branches behind a narrow gate. Include the number of piles, their approximate height and the distance to the driveway. Mention steps, gravel and any plants along the route."),
             ("What should I photograph?", "From a safe spot, take one wide photo of the area and another of the path to the street. Include your city or neighborhood. Leave debris where it is and stay away from downed wires or hanging limbs.")
         ]),
+    "junk-removal": (
+        "Junk removal", "Junk removal in Albuquerque",
+        "Need junk hauled away in Albuquerque or Rio Rancho? Text Robert a photo of the items and where they’re located for a free junk removal estimate.",
+        "Ready to clear some space? Show us what you want hauled away and what stays. Robert will confirm which items we can take and give you a free estimate.",
+        [
+            ("What needs to go?", "Send a list or a wide photo of the items. Mention anything especially large or heavy. If you’re unsure about a material, ask Robert before moving it or adding it to the pile."),
+            ("Where are the items?", "Tell us whether the pile is beside the driveway, behind a gate or tucked away in the yard. Include any steps, tight turns or parking limits between the items and the truck."),
+            ("How do I plan a pickup?", "Start with your city or neighborhood and the date you’d like the space cleared. Confirm the items, price and pickup time with Robert before the visit. Point out anything nearby that needs to stay.")
+        ]),
     "emergency-tree-service": (
         "Emergency tree service", "24/7 emergency tree service in Albuquerque",
         "Call Robert at 505-301-0830 for 24/7 emergency tree service in Albuquerque and nearby communities. Stay clear of broken limbs and downed lines. Emergency rates apply.",

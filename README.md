@@ -91,6 +91,7 @@ Run `python3 checks/notices.py` with the local test server and default draft-onl
 ### Estimate checks
 
 Run `node checks/clipboard.test.js` for delayed clipboard results and `python3 checks/guides.py http://127.0.0.1:4173` for city estimate links and unsent drafts.
+Run `python3 checks/junk.py` with the local test server or append a deployed origin to check the junk removal page, service menu, photos and copyable draft. It sends no messages.
 
 ### Brand artwork
 
@@ -98,7 +99,7 @@ The header uses an outlined vector wordmark and a pine emblem. Edit src/wordmark
 
 ### Website design and navigation
 
-The Sandia artwork and original project album are local. The four service illustrations live in src/cards.html. The service area uses public/ridge.svg. The build makes a reversed footer logo from the same SVG source as the masthead. The navigation in public/nav.js supports touch and keyboard interaction, with a native disclosure for the services menu. Small screens show the call and estimate bar between the opening section and the request form.
+The Sandia artwork and original project album are local. The service illustrations live in src/cards.html. The service area uses public/ridge.svg. The build makes a reversed footer logo from the same SVG source as the masthead. The navigation in public/nav.js supports touch and keyboard interaction, with a native disclosure for the services menu. Small screens show the call and estimate bar between the opening section and the request form.
 
 DM Sans and Newsreader are self-hosted Latin variable fonts from Fontsource, under the SIL Open Font License. The font files and licenses live in public/fonts. There is no external font request, CDN library, tracking pixel or third-party widget. Keep the license files alongside the fonts. The featured flag on approved reviews controls initial placement only. Year filters and the full archive include every approved review.
 
