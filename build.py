@@ -60,8 +60,11 @@ def read(file):
 # Keep the header, browser icon and downloadable artwork on the same vector mark.
 def build_brand():
     mark = read("mark.svg")
+    lettering = read("wordmark.svg")
+    reverse = mark.replace("#ffcf81", "#461321").replace("#571a29", "#ffcf81")
     for name, width, artwork in (("pine.svg", 64, mark),
-                                 ("revision.svg", 258, mark + "\n" + read("wordmark.svg"))):
+                                 ("footer-logo.svg", 258, reverse + lettering.replace("#571a29", "#fffaf1")),
+                                 ("revision.svg", 258, mark + "\n" + lettering)):
         (out / name).write_text(
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 64">\n'
             f'<title>{company}</title>\n{artwork}\n</svg>\n', encoding="utf-8")
@@ -162,33 +165,33 @@ def estimate_job(slug):
         return services[guide_services[slug]][0]
     return services[slug][0] if slug in services else ""
 
+def icon(key):
+    return f'<svg aria-hidden="true"><use href="#{key}"/></svg>'
+
 def hero(slug):
     home = not slug
     emergency = slug == "emergency-tree-service"
     job = estimate_job(slug) if not emergency else ""
-    title = "Tree service in <br>Albuquerque" if home else pages[slug][1]
-    intro = ("We remove trees, trim branches, grind stumps and haul away brush in Albuquerque, Rio Rancho and the East Mountains."
-             if home else pages[slug][3])
+    title = "Tree service in <br><em>Albuquerque</em>" if home else esc(pages[slug][1])
+    intro = ("Tree removal, trimming, stump grinding and brush hauling for Albuquerque, Rio Rancho and the East Mountains."
+             if home else esc(pages[slug][3]))
     label = "24/7 storm response" if emergency else company
-    proof = ""
+    eyebrow = f'<div class="label">{label}</div>'
     if home:
         ratings = [r["rating"] for r in catalog["reviews"] if r["cleared"]]
         if ratings:
-            stars = '<span aria-hidden="true">★★★★★</span>' if min(ratings) == 5 else ""
-            proof = f'<a class="rating-link" href="#reviews">{stars}{len(ratings)} customer reviews</a>'
-    label_estimate = "Get a free estimate"
-    actions = f'''<a class="btn gold" href="#request" data-estimate="{job}">{label_estimate}</a>
-<a class="btn outline" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>Call Robert</a>
-<a class="btn outline quick-text" href="sms:+15053010830"><svg aria-hidden="true"><use href="#msg"/></svg>Text a photo</a>'''
-    help_line = '<p class="help"><a href="/emergency-tree-service/">24/7 emergency service</a>. Emergency rates apply.</p>'
+            average = sum(ratings) / len(ratings)
+            stars = f'<span class="stars">{icon("star")*5}</span>' if min(ratings) == 5 else ""
+            eyebrow = f'<a class="rating-link" href="#reviews">{stars}<b>{average:.1f}</b><span>{len(ratings)} customer reviews</span></a>'
+    actions = f'''<a class="btn gold" href="#request" data-estimate="{job}">Get a free estimate {icon("arrow")}</a>
+<a class="btn outline quick-text" href="sms:+15053010830">{icon("msg")} Text a photo</a>'''
+    help_line = f'''<p class="help">{icon("time")} <a href="/emergency-tree-service/">24/7 emergency service</a><span>·</span><a href="{phone}">Call Robert</a></p>'''
     if emergency:
-        actions = f'<a class="btn gold" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>Call 505-301-0830</a>'
+        actions = f'<a class="btn gold" href="{phone}">{icon("phone")} Call 505-301-0830</a>'
         help_line = '<p class="help">Immediate danger? Call 911 and stay clear of fallen wires.</p>'
-    return f'''<section class="hero {'home' if home else 'sub'}"><div class="wrap"><div class="label">{label}</div>
-<h1>{title}</h1><p>{intro}</p>{proof}<div class="actions">{actions}</div>
-{help_line}</div></section>
-<div class="company-line"><div class="wrap"><strong>{identity}</strong>
-<div><a href="/estimate-terms/">Estimate terms</a><a href="/privacy/">Privacy policy</a></div></div></div>'''
+    return f'''<section class="hero {'home' if home else 'sub'}"><div class="wrap">{eyebrow}
+<h1>{title}</h1><p class="intro">{intro}</p><div class="actions">{actions}</div>
+{help_line}</div></section>'''
 
 def community():
     endpoint = review_endpoint
@@ -218,11 +221,12 @@ def community():
             images.append(f'<a class="shot" href="/{path}" aria-label="Enlarge {side}photo of {title}"'
                           f' data-preview="/{preview}" data-alt="{alt}">'
                           f'<noscript><img loading="lazy" decoding="async" src="/{preview}" alt="{alt}"></noscript>'
-                          f'{badge}</a>')
+                          f'{badge}<i>{icon("enlarge")}</i></a>')
         group='field' if kind=='field' else 'comparison'
         label={'pair':'Before &amp; after','original':'Before &amp; after','field':'In the field'}[kind]
         photos.append(f'<article class="work {kind}" data-kind="{group}"><div class="frames">{"".join(images)}</div><div class="work-copy"><small>{label}</small><h3>{title}</h3></div></article>')
-    for item in data['reviews']:
+    # Feature a range of relevant jobs, keeping each review intact.
+    for item in sorted(data['reviews'], key=lambda r: not r.get('featured')):
         n=item['rating']
         if item.get('cleared') is not True or type(n)!=int or not 1<=n<=5:
             raise ValueError('Check review permission and rating')
@@ -233,21 +237,29 @@ def community():
         quote = '<blockquote>“'+esc(item['body'])+'”</blockquote>' if item['body'] else '<p class="rating-only">Rating only</p>'
         reviews.append(f"""<article data-year="{date[-4:]}"><div class="review-meta"><b>{name}</b><small>{date}</small></div>
 <strong aria-label="{n} out of 5 stars">{'★'*n}</strong>{quote}
-<a class="proof" href="/{proof}" target="_blank" rel="noopener" aria-label="View review screenshot for {name}, {date}">View review screenshot</a></article>""")
+<a class="proof" href="/{proof}" target="_blank" rel="noopener" aria-label="View original review screenshot for {name}, {date}">View original {icon("arrow")}</a></article>""")
     stars=''.join(f'<label><input type="radio" name="rating" value="{n}" required><span>{n} ★</span></label>' for n in range(1,6))
     return (read('reviews.html').replace('ENDPOINT',endpoint).replace('STARS',stars)
             .replace('GALLERY',''.join(photos)).replace('IMPORTED',''.join(reviews))
             .replace('id="projects" hidden','id="projects"' if photos else 'id="projects" hidden'))
 
-cards = re.sub(r'<button class="estimate"(.*?)</button>', r'<a class="estimate" href="#request"\1</a>', read("cards.html"))
-home_text = f'''<section id="services" class="wrap block"><div class="label">Our services</div><h2>Tree care for your property</h2>
+cards = read("cards.html")
+home_text = f'''<section id="services" class="wrap block">
+<h2 class="ruled">Our services</h2>
 <div class="grid">{cards}</div></section>
-<section class="area block" id="area"><div class="wrap split"><div><div class="label">Service area</div><h2>Based in Albuquerque, NM</h2></div>
-<div><p>We provide <a href="/albuquerque/">tree care in Albuquerque and Four Hills</a> and
-<a href="/rio-rancho/">tree service in Rio Rancho</a>. We also travel to <a href="/east-mountains/">Tijeras and Edgewood in the East Mountains</a>, Bernalillo and Santa Fe.</p>
-<a class="more" href="/service-area/">Check your service area</a><br><a class="more" href="#reviews">Read or leave a review</a></div></div></section>
-<!--WORK--><section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
-<a class="btn" href="#request" data-estimate="">Request an Estimate</a></div><div>{read("faq.html")}</div></section>'''
+<!--WORK-->
+<section class="area" id="area"><div class="wrap split block">
+<div><div class="label">Service area</div><h2>Rooted in Albuquerque</h2>
+<p>From Four Hills to Rio Rancho, we travel across central New Mexico for tree work. Call Robert to check availability for your neighborhood.</p>
+<a class="more" href="/service-area/">Check your service area {icon("arrow")}</a></div>
+<div class="places">
+<a href="/albuquerque/">{icon("pin")} Albuquerque &amp; Four Hills {icon("arrow")}</a>
+<a href="/rio-rancho/">{icon("pin")} Rio Rancho {icon("arrow")}</a>
+<a href="/east-mountains/">{icon("pin")} Tijeras &amp; Edgewood {icon("arrow")}</a>
+<a href="/service-area/">{icon("pin")} Bernalillo &amp; Santa Fe {icon("arrow")}</a></div>
+</div></section>
+<section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
+<a class="more" href="#request" data-estimate="">Request a free estimate {icon("arrow")}</a></div><div>{read("faq.html")}</div></section>'''
 
 def details(slug):
     return '<div class="wrap block advice">' + "".join(
@@ -316,10 +328,12 @@ def write_page(slug):
         form = form.replace('name="area"', 'name="area" value="Albuquerque"')
     if slug == "east-mountains":
         form = form.replace('placeholder="e.g. Four Hills"', 'placeholder="e.g. Tijeras or Edgewood"')
-    script = f'<script src="{asset("site.js")}" defer></script>' if form else ""
+    script = f'<script src="{asset("nav.js")}" defer></script>'
+    if form:
+        script += f'<script src="{asset("site.js")}" defer></script>'
     if not slug:
         script += f'<script src="{asset("reviews.js")}" defer></script>'
-    mobile = f'''<div class="mobile" hidden><a class="btn outline" href="{phone}">Call Robert</a><a class="btn gold" href="#request">Free estimate</a></div>''' if form else ""
+    mobile = f'''<div class="mobile" hidden><a class="btn outline" href="{phone}">{icon("phone")}Call Robert</a><a class="btn gold" href="#request">Free estimate {icon("arrow")}</a></div>''' if form else ""
     if slug == "emergency-tree-service":
         mobile = f'<div class="mobile" hidden><a class="btn gold" href="{phone}">Call 505-301-0830 for urgent work</a></div>'
     preloads = '''<link rel="preload" href="/sandia.webp" as="image" media="(min-width:851px)" fetchpriority="high">
@@ -332,6 +346,8 @@ def write_page(slug):
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://script.google.com https://script.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:">
 <meta name="theme-color" content="#541d2a">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" href="/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{asset("site.css")}">
 {preloads}
 {head}
@@ -340,11 +356,20 @@ def write_page(slug):
 <a class="skip" href="#main">Skip to content</a>
 {read("icons.html")}
 <header><a class="brand" href="/"><img width="258" height="64" src="{asset("revision.svg")}" alt="{company}"></a>
-<nav aria-label="Main"><a href="/#services">Services</a><a href="/service-area/">Areas</a><a href="/#projects">Photos</a><a href="/#reviews">Reviews</a><a href="/emergency-tree-service/">Emergency</a></nav>
-<a class="btn" href="{phone}"><svg aria-hidden="true"><use href="#phone"/></svg>505-301-0830</a></header>
+<button id="menu" type="button" aria-label="Menu" aria-controls="navigation" aria-expanded="false" hidden><span></span><span></span><span></span></button>
+<nav aria-label="Main" id="navigation">
+<details><summary>Services {icon("down")}</summary><div><a href="/#services">All services</a>{links(services)}</div></details>
+<a href="/#projects">Our work</a><a href="/#reviews">Reviews</a><a href="/service-area/">Service areas</a><a href="/#faq">FAQs</a>
+</nav>
+<a class="btn" href="{phone}">{icon("phone")}505-301-0830</a></header>
 <main id="main">{content}{form}</main>
-<footer><div class="wrap"><div class="company-contact"><strong>{identity}</strong><br>Albuquerque, NM<br><a href="{phone}">505-301-0830</a> · <a href="sms:+15053010830">Text Robert</a><br><a href="mailto:fbm.robert@gmail.com">fbm.robert@gmail.com</a></div>
-<div>{links(services)}</div><div>{links(areas)} <a href="/#reviews">Customer reviews</a></div>
+<footer><div class="wrap foot-grid">
+<div class="company-contact"><a href="/" class="foot-brand" aria-label="{company} home"><img src="{asset("footer-logo.svg")}" loading="lazy" width="258" height="64" alt=""></a>
+<p>Albuquerque, New Mexico</p><a href="{phone}">505-301-0830</a><a href="mailto:fbm.robert@gmail.com">fbm.robert@gmail.com</a></div>
+<div><h3>Services</h3>{links(services)}</div>
+<div><h3>Areas</h3>{links(areas)}</div>
+<div><h3>Get in touch</h3><a href="/#request">Free estimate</a><a href="sms:+15053010830">Text Robert</a><a href="/#projects">Our work</a><a href="/#reviews">Customer reviews</a><a href="/#faq">Common questions</a></div></div>
+<div class="company-line wrap"><strong>{identity}</strong>
 <div class="notice-links"><a href="/estimate-terms/">Estimate terms</a><a href="/estimate-terms/#cancellation">Cancellation</a><a href="/privacy/">Privacy policy</a><a href="/privacy/#records">Privacy requests</a></div></div></footer>
 {mobile}
 </body></html>

@@ -42,7 +42,7 @@ for path,page in pages.items():
     assert len(logo)==1 and logo[0]['src'].startswith('/revision.svg?v=')
     assert page.find('link',rel='icon')[0]['href'].startswith('/pine.svg?v=')
     assert len(page.find('h1')) == 1
-    heading = re.search('<h1>(.+?)</h1>',page.raw).group(1).replace('<br>', '').strip()
+    heading = re.search('<h1>(.+?)</h1>',page.raw).group(1).replace('<br>', '').replace('<em>', '').replace('</em>', '').strip()
     assert heading and heading not in headings
     headings.add(heading)
     linked_images = {origin+a['href'] for a in page.find('a') if origin+a.get('href','') in images}

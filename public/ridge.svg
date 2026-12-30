@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 174" preserveAspectRatio="none">
+<defs>
+ <path id="pine" d="M0 0L-6 17L-2 15L-10 29L-4 27L-13 42L-6 39L-17 56L-2 52L-2 60H2V52L17 56L6 39L12 42L4 27L10 30L2 15L6 17Z"/>
+ <g id="grove">
+  <use href="#pine" transform="translate(0 8) scale(1 1.4)"/>
+  <use href="#pine" transform="translate(15 39) scale(.6 .9)"/>
+  <use href="#pine" transform="translate(35 20) scale(.95 1.2)"/>
+  <use href="#pine" transform="translate(54 44) scale(.6 .8)"/>
+  <use href="#pine" transform="translate(64 28) scale(.8 1.2)"/>
+ </g>
+</defs>
+<path fill="#6e2633" d="M0 36L38 54 85 47 131 81 162 73 185 80 225 64 252 73 265 69 295 86 342 103 389 89 415 94 436 88 444 92 491 77 523 83 562 70 594 76 609 66 631 64 660 43 671 46 699 31 713 36 729 52 744 46 765 60 780 55 813 77 858 86 894 107 957 90 1001 95 1011 102 1048 99 1097 73 1108 79 1168 60 1192 70 1241 60 1274 65 1327 55 1353 64 1405 49 1470 53 1500 29V174H0Z"/>
+<path fill="#601c2b" d="M0 68L85 90 175 84 270 110 302 109 382 121 454 110 533 113 642 92 691 75 740 86 763 83 852 103 869 100 962 117 1124 101 1143 90 1247 81 1340 102 1500 70V174H0Z"/>
+<g fill="#461321">
+<use href="#grove" transform="translate(8 0) scale(1.1 1.35)"/>
+<use href="#grove" transform="translate(91 53) scale(.9 .92)"/>
+<use href="#grove" transform="translate(138 77) scale(.84 .85)"/>
+<use href="#grove" transform="translate(215 110) scale(.7)"/>
+<use href="#grove" transform="translate(305 118) scale(.62)"/>
+<use href="#grove" transform="translate(395 136) scale(.44)"/>
+<use href="#grove" transform="translate(1114 135) scale(.45)"/>
+<use href="#grove" transform="translate(1284 101) scale(-.79 .8)"/>
+<use href="#grove" transform="translate(1348 91) scale(-.71 .74)"/>
+<use href="#grove" transform="translate(1415 51) scale(-.93 1.1)"/>
+<use href="#grove" transform="translate(1498 8) scale(-1.2 1.4)"/>
+<path d="M0 90L122 119 154 125 217 142 310 144 373 157 422 157 505 165 610 162 758 153 951 161 1140 154 1232 148 1335 126 1366 120 1434 94 1500 90V174H0Z"/>
+</g>
+</svg>

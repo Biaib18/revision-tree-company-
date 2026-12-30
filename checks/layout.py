@@ -10,6 +10,9 @@ with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=shutil.which('chromium'))
     context = browser.new_context(permissions=['clipboard-read','clipboard-write'])
     page = context.new_page()
+    if os.getenv('AXE_PATH'):
+        # Load axe from the test server's origin so the real CSP can stay enabled.
+        page.route(base+'/qa-axe.js',lambda r:r.fulfill(path=os.environ['AXE_PATH'],content_type='text/javascript'))
     errors=[]
     page.on('pageerror',lambda err:errors.append(str(err)))
     for w in [320,390,768,940,1440]:
@@ -17,14 +20,18 @@ with sync_playwright() as p:
         for path in urls:
             assert page.goto(base+path).status==200
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), (path,w)
-            assert page.locator('nav').is_visible()
+            if w<=960:
+                assert page.locator('#menu').is_visible()
+                assert not page.locator('nav').is_visible()
+            else:
+                assert page.locator('nav').is_visible()
             assert page.locator('header a[href="tel:+15053010830"]').is_visible()
             assert page.evaluate("""[...document.images].every(i=>!i.hasAttribute('src') || i.loading==='lazy' || (i.complete && i.naturalWidth))""")
             if path not in ('/privacy/','/estimate-terms/'):
                 assert page.locator('#request form').is_visible()
                 assert page.locator('select').is_visible()
             if os.getenv('AXE_PATH') and w in (390,1440) and path in ('/','/tree-removal/','/privacy/','/estimate-terms/'):
-                page.add_script_tag(path=os.environ['AXE_PATH'])
+                page.add_script_tag(url=base+'/qa-axe.js')
                 issues=page.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
                 if issues:errors.append([path,w,issues])
         page.goto(base+'/')
@@ -40,6 +47,8 @@ with sync_playwright() as p:
         assert 'Four Hills' in draft and 'trimming and pruning' in draft and '[TEST]' in draft
         page.locator('summary').last.click()
         assert page.locator('details').last.get_attribute('open') is not None
+        if w<=960:
+            page.locator('#menu').click()
         page.locator('nav a[href="/service-area/"]').click()
         assert page.url==base+'/service-area/'
         print('Pass:',w,'px')

@@ -35,6 +35,7 @@ with sync_playwright() as pw:
         page.goto(base+'/#reviews')
         assert not page.locator('#community').get_attribute('data-endpoint'), 'Test requires SMS-only review mode'
         page.route('**/*',lambda route: route.continue_() if route.request.method=='GET' else route.abort())
+        page.locator('#leave-review summary').click()
         page.fill('[name=display]','Test')
         page.check('[name=rating][value="3"]')
         page.fill('[name=body]','Local permission check only.')

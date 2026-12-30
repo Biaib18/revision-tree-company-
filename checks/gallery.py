@@ -11,8 +11,9 @@ with sync_playwright() as pw:
         page.set_viewport_size({'width':width,'height':840})
         page.goto('http://127.0.0.1:4173/')
         page.set_default_timeout(6500)
-        assert page.locator('#review-form').is_visible()
         assert page.evaluate("performance.getEntriesByType('resource').every(e=>!e.name.includes('/projects/') && !e.name.includes('/previews/'))")
+        page.locator('#leave-review summary').click()
+        assert page.locator('#review-form').is_visible()
         first=page.locator('.shot').first
         first.scroll_into_view_if_needed()
         first.locator("img").evaluate("img=>img.decode()")

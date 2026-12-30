@@ -31,6 +31,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert page.locator('dialog').is_visible()
         page.keyboard.press('Escape')
         assert page.locator('blockquote').last.inner_text()=='<b>QA ONLY</b>'
+        page.locator('#leave-review summary').click()
         page.fill('[name=display]','QA')
         page.check('[name=rating][value="1"]')
         page.fill('[name=body]','[TEST] Ignore this')

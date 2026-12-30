@@ -1,8 +1,8 @@
-<section class="wrap block" id="community" data-endpoint="ENDPOINT">
-<div id="projects" hidden>
-<div class="label">Project gallery</div>
-<h2>Our tree work</h2>
-<p class="guide">Choose a photo for a closer look. Use the arrow keys or the on-screen controls to move between photos.</p>
+<section id="community" data-endpoint="ENDPOINT">
+<div class="wrap block" id="projects" hidden>
+<div class="label">Our work</div>
+<h2>On the job</h2>
+<p class="guide">Explore our before and after photos, or see the crew at work.</p>
 <div class="choices" role="group" aria-label="Filter projects" hidden>
 <button type="button" data-filter="all" aria-pressed="true">All projects</button>
 <button type="button" data-filter="comparison" aria-pressed="false">Before &amp; after</button>
@@ -11,9 +11,9 @@
 <div class="projects" id="work-grid">GALLERY</div>
 <div class="expand" hidden><span role="status"></span><button type="button" aria-controls="work-grid"></button></div>
 </div>
-<div id="reviews">
+<div id="reviews" class="wrap block">
 <div class="label">Customer reviews</div><h2>What customers say</h2>
-<p class="guide">Read the full comments or open the original screenshots. We’ve hidden customer surnames for privacy.</p>
+<p class="guide">Read the original comments with customer surnames hidden for privacy.</p>
 <div class="choices" role="group" aria-label="Filter reviews by year" hidden>
 <button type="button" data-filter="all" aria-pressed="true">All years</button>
 <button type="button" data-filter="2026" aria-pressed="false">2026</button>
@@ -22,8 +22,8 @@
 </div>
 <div class="testimonials" id="testimonials">IMPORTED</div>
 <div class="expand" hidden><span role="status"></span><button type="button" aria-controls="testimonials"></button></div>
-</div>
-<div class="split"><div><div class="label">Leave a review</div>
+<details class="write" id="leave-review"><summary>Leave a review</summary>
+<div class="split"><div>
 <h2>How did the job go?</h2>
 <p>Tell your neighbors about your experience with Revision Tree Company. We welcome feedback of every rating.</p>
 <p class="private-feedback">Prefer to keep it private? <a href="mailto:fbm.robert@gmail.com">Email Robert directly</a>.</p>
@@ -43,6 +43,7 @@
 </form>
 <noscript>Text your name, star rating and comments to <a href="sms:+15053010830">505-301-0830</a>. Please tell us if we may publish them.</noscript>
 </div></div>
+</details></div>
 <p role="status" id="reviews-status"></p>
 <button type="button" class="btn" hidden id="older">More reviews</button>
 <dialog id="viewer" aria-labelledby="photo-title"><div class="bar"><b id="photo-title"></b><button type="button" id="close-photo" autofocus>Close ×</button></div>

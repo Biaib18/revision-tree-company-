@@ -1,7 +1,8 @@
-<section class="wrap block split" id="request">
-<div><div class="label">Free estimates</div><h2>Tell Robert about your tree</h2>
-<p>Choose a service and enter your city or neighborhood. You can add photos in your text or email app.</p>
-<p class="request-notice"><strong>{{identity}}</strong><br>A free estimate request does not book a visit or authorize paid work. <a href="/estimate-terms/">Read the estimate terms</a>.</p>
+<section class="estimate-area" id="request"><div class="wrap block split">
+<div class="request-intro"><div class="label">Free estimates</div><h2>Tell Robert about your tree</h2>
+<p>Choose a service and tell Robert where the job is. You can add photos in your text or email app.</p>
+</div>
+<div class="request-terms"><p class="request-notice"><strong>{{identity}}</strong><br>A free estimate request does not book a visit or authorize paid work. <a href="/estimate-terms/">Read the estimate terms</a>.</p>
 <p>Urgent? <a href="tel:+15053010830">Call 505-301-0830</a> 24/7. Emergency rates apply.</p>
 </div>
 <form aria-describedby="request-privacy" method="post" action="<!--ACTION-->">
@@ -11,8 +12,8 @@
 <label>Job details (optional)<textarea rows="3" name="notes" maxlength="600" placeholder="How many trees? Any roof, fence or gate nearby?"></textarea></label>
 <p id="request-privacy" class="fine">We’ll use your details to follow up about this job. Leave out gate codes and payment details. <a href="/privacy/#estimates">Privacy policy</a></p>
 <div class="actions"><!--SUBMIT--><button type="button" class="btn" id="text"><svg aria-hidden="true"><use href="#msg"/></svg>Open text</button>
-<button type="button" id="email" class="btn">Open email</button>
+<button type="button" id="email" class="btn"><svg aria-hidden="true"><use href="#mail"/></svg>Open email</button>
 <button type="button" id="copy">Copy request</button></div>
-<p class="fine">For text or email, press Send in your app to finish. If it doesn’t open, copy your request and email <a href="mailto:fbm.robert@gmail.com">fbm.robert@gmail.com</a>.</p>
+<p class="fine">Press Send in your app to finish. If it doesn’t open, copy your request and email <a href="mailto:fbm.robert@gmail.com">fbm.robert@gmail.com</a>.</p>
 <p role="status" id="feedback"></p><textarea hidden readonly aria-label="Your request" id="draft" rows="4"></textarea>
-</form></section>
+</form></div></section>

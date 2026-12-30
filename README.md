@@ -95,3 +95,11 @@ Run `node checks/clipboard.test.js` for delayed clipboard results and `python3 c
 ### Brand artwork
 
 The header uses an outlined vector wordmark and a pine emblem. Edit src/wordmark.svg and src/mark.svg, then run python3 build.py. The build creates public/revision.svg and the matching public/pine.svg browser icon. Both work without a font download or external service.
+
+### Website design and navigation
+
+The Sandia artwork and original project album are local. The four service illustrations live in src/cards.html. The service area uses public/ridge.svg. The build makes a reversed footer logo from the same SVG source as the masthead. The navigation in public/nav.js supports touch and keyboard interaction, with a native disclosure for the services menu. Small screens show the call and estimate bar between the opening section and the request form.
+
+DM Sans and Newsreader are self-hosted Latin variable fonts from Fontsource, under the SIL Open Font License. The font files and licenses live in public/fonts. There is no external font request, CDN library, tracking pixel or third-party widget. Keep the license files alongside the fonts. The featured flag on approved reviews controls initial placement only. Year filters and the full archive include every approved review.
+
+After building, run python3 checks/navigation.py against the local test server, or append a deployed origin. Run checks/layout.py with AXE_PATH pointing to a local axe.min.js to test accessibility. The browser test serves this file only in the test context, keeping the production content security policy intact.
