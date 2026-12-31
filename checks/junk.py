@@ -29,6 +29,11 @@ with sync_playwright() as pw:
         expect(page.locator('[name=job]')).to_have_value('Junk removal')
         expect(page.locator('h1')).to_have_text('Junk removal in Albuquerque')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        expect(page.locator('.cleanouts img')).to_have_count(4)
+        for photo in page.locator('.cleanouts img').all():
+            photo.scroll_into_view_if_needed()
+            photo.evaluate('img=>img.decode()')
+            assert photo.evaluate('img=>Math.abs(img.width / img.height - img.naturalWidth / img.naturalHeight)<0.02')
         expect(page.locator('.cleanup-pair img')).to_have_count(2)
         page.locator('.cleanup-pair').scroll_into_view_if_needed()
         for photo in page.locator('.cleanup-pair img').all():

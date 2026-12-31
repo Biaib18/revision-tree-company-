@@ -19,7 +19,7 @@
     const toggle = expand.querySelector('button');
     let active='all', expanded=false;
     function draw(){
-      const subset = cards.filter(c=>active==='all'||c.dataset[attribute]===active);
+      const subset = cards.filter(c=>active==='all'||c.dataset[attribute].split(' ').includes(active));
       const visible = expanded ? subset : subset.slice(0,3);
       for(const c of cards) c.hidden=!visible.includes(c);
       choices.hidden=expand.hidden=false;

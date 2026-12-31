@@ -80,7 +80,7 @@ The public business email address is owner-approved. Contact options include cal
 
 The build includes small WebP previews under public/previews. After changing approved project photos run `sh operations/previews.sh` with Node and ImageMagick installed, review the previews and commit them with the originals. Remove unused previews when retiring a photo. The normal Python build uses checked-in files. The project viewer, direct links and image sitemap use full originals. With scripting disabled the browser loads native linked previews.
 
-Run checks/cleanup.py to verify estimate selection, photo links and urgent call options. Run checks/gallery.py with the local test server to check that gallery files stay off the initial screen, all 27 originals remain accessible and the enlarged images use the original URLs. City pages suggest an editable service location. Emergency work goes directly to the phone line. Estimates are drafts and require the visitor to send them.
+Run checks/cleanup.py to verify estimate selection, photo links and urgent call options. Run checks/gallery.py with the local test server to check that gallery files stay off the initial screen, all 31 originals remain accessible and the enlarged images use the original URLs. City pages suggest an editable service location. Emergency work goes directly to the phone line. Estimates are drafts and require the visitor to send them.
 
 ### Business identity and customer notices
 

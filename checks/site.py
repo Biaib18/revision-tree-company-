@@ -21,7 +21,7 @@ images = page_images['/']
 projects = json.loads(Path('src/permissions.json').read_text())['projects']
 assert set(images) == {origin+'/'+photo['file'] for project in projects
                        if project['cleared'] for photo in project['photos']}
-assert len(images) == len(set(images)) == 27
+assert len(images) == len(set(images)) == 31
 assert all((root/url.removeprefix(origin+'/')).is_file() for url in images)
 class Parsed(HTMLParser):
     def __init__(self, path):
@@ -118,7 +118,9 @@ for path,page in pages.items():
             assert link['data-alt'] and 0 < preview.stat().st_size < original.stat().st_size
     if path == '/junk-removal/':
         assert '<option selected>Junk removal</option>' in page.raw
-        assert set(linked_images) == {origin+'/projects/shed-'+stage+'.webp' for stage in ('before','after')}
+        junk_images = {origin+'/'+photo['file'] for project in projects if project.get('service') == 'junk-removal'
+                       for photo in project['photos']}
+        assert len(junk_images) == 6 and linked_images == junk_images
     if path == '/albuquerque-green-waste/':
         assert graph[1]['about']['@id'] == origin+'/yard-cleanup/#service'
         assert '<option selected>Yard cleanup</option>' in page.raw

@@ -20,9 +20,9 @@ with sync_playwright() as pw:
         assert first.locator('img').get_attribute('src').startswith('/previews/')
         assert page.locator('.work:visible').count()==3
         page.locator('#projects .expand button').click()
-        assert page.locator('.shot:visible').count()==27
+        assert page.locator('.shot:visible').count()==31
         assert page.locator('.pair').count()==8
-        assert page.locator('.original').count()==5
+        assert page.locator('.original').count()==9
         page.locator('.shot').first.click()
         page.locator('#viewer img').evaluate('img=>img.decode()')
         assert page.locator('#viewer img').get_attribute('src')==first.evaluate('a=>a.href')
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         page.click('#back-photo')
         assert 'Before' in page.inner_text('#photo-title')
         page.keyboard.press('Escape')
-        for key,n in [('field',6),('comparison',13)]:
+        for key,n in [('field',6),('comparison',17),('junk-removal',5)]:
             page.click(f'[data-filter="{key}"]')
             assert page.locator('.work:visible').count()==n
         page.locator('#reviews .expand button').click()
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         assert page.locator('.rating-only:visible').count()==4
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert page.evaluate('''async()=>{let paths=new Set([...document.querySelectorAll('.proof,.shot')].map(a=>a.href));
-        if(paths.size!==33)return false;await Promise.all([...paths].map(async u=>{let i=new Image();i.src=u;await i.decode()}));return true}''')
+        if(paths.size!==37)return false;await Promise.all([...paths].map(async u=>{let i=new Image();i.src=u;await i.decode()}));return true}''')
         for year,n in [(2024,12),(2025,7),(2026,4)]:
             page.click(f'[data-filter="{year}"]')
             assert page.locator('#testimonials article:visible').count()==n
@@ -53,7 +53,7 @@ with sync_playwright() as pw:
         print('Archive passed',width,flush=True)
     plain=browser.new_page(java_script_enabled=False)
     plain.goto('http://127.0.0.1:4173/')
-    assert plain.locator('.shot:visible').count()==27 and plain.locator('.proof:visible').count()==23
-    assert plain.locator('.shot img:visible').count()==27
+    assert plain.locator('.shot:visible').count()==31 and plain.locator('.proof:visible').count()==23
+    assert plain.locator('.shot img:visible').count()==31
     assert not errors,errors
     browser.close()

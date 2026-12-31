@@ -193,6 +193,19 @@ def hero(slug):
 <h1>{title}</h1><p class="intro">{intro}</p><div class="actions">{actions}</div>
 {help_line}</div></section>'''
 
+def cleanout_photos():
+    cards = []
+    for project in catalog["projects"]:
+        if not project["cleared"] or project.get("service") != "junk-removal" or project["kind"] != "original":
+            continue
+        photo, = project["photos"]
+        path = photo["file"]
+        preview = Path(path).stem
+        cards.append(f'''<figure class="work"><a href="/{path}">
+<img width="{photo['preview_width']}" height="{photo['preview_height']}" loading="lazy" decoding="async" src="/previews/{preview}.webp" alt="{esc(photo['alt'])}"></a>
+<figcaption>{esc(project['title'])}</figcaption></figure>''')
+    return '\n'.join(cards)
+
 def community():
     endpoint = review_endpoint
     if endpoint and not re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]{20,}/exec",endpoint):
@@ -223,6 +236,8 @@ def community():
                           f'<noscript><img loading="lazy" decoding="async" src="/{preview}" alt="{alt}"></noscript>'
                           f'{badge}<i>{icon("enlarge")}</i></a>')
         group='field' if kind=='field' else 'comparison'
+        if item.get('service') == 'junk-removal':
+            group += ' junk-removal'
         label={'pair':'Before &amp; after','original':'Before &amp; after','field':'In the field'}[kind]
         photos.append(f'<article class="work {kind}" data-kind="{group}"><div class="frames">{"".join(images)}</div><div class="work-copy"><small>{label}</small><h3>{title}</h3></div></article>')
     # Feature a range of relevant jobs, keeping each review intact.
@@ -310,6 +325,8 @@ def write_page(slug):
         if slug in ("yard-cleanup", "junk-removal"):
             content += read("cleanup.html" if slug == "yard-cleanup" else "junk-removal.html").replace(
                 "{{shed_photos}}", read("shed-photos.html"))
+        if slug == "junk-removal":
+            content = content.replace("{{cleanouts}}", cleanout_photos())
         if slug == "tree-removal":
             content += """<section class="wrap local-services"><h2>Planning a removal in a tight yard</h2>
 <p>A block wall or tile roof can leave very little room to lower a branch. From a safe spot, take one photo of the tree and another of the path to the street. Tell Robert how wide the gate opens and where a truck can park.</p>

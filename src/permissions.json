@@ -121,7 +121,64 @@
     },
     {
       "cleared": true,
+      "title": "Living room cleanout",
+      "service": "junk-removal",
+      "photos": [
+        {
+          "file": "projects/cleanout-living-room.webp",
+          "preview_width": 540,
+          "preview_height": 349,
+          "alt": "Living room before and after boxes, bins and loose items were hauled away"
+        }
+      ],
+      "kind": "original"
+    },
+    {
+      "cleared": true,
+      "title": "Kitchen cleanout",
+      "service": "junk-removal",
+      "photos": [
+        {
+          "file": "projects/cleanout-kitchen.webp",
+          "preview_width": 540,
+          "preview_height": 349,
+          "alt": "Kitchen before and after the table, shelving and loose household items were removed"
+        }
+      ],
+      "kind": "original"
+    },
+    {
+      "cleared": true,
+      "title": "Bedroom cleanout",
+      "service": "junk-removal",
+      "photos": [
+        {
+          "file": "projects/cleanout-bedroom.webp",
+          "preview_width": 540,
+          "preview_height": 353,
+          "alt": "Bedroom before and after shelving, a dresser and piles of clothes were cleared out"
+        }
+      ],
+      "kind": "original"
+    },
+    {
+      "cleared": true,
+      "title": "Boxes and household items",
+      "service": "junk-removal",
+      "photos": [
+        {
+          "file": "projects/cleanout-boxes.webp",
+          "preview_width": 540,
+          "preview_height": 252,
+          "alt": "Open boxes, a floor lamp and fans in a room on the left, and the cleared floor on the right"
+        }
+      ],
+      "kind": "original"
+    },
+    {
+      "cleared": true,
       "title": "Backyard haul-away",
+      "service": "junk-removal",
       "photos": [
         {
           "file": "projects/shed-before.webp",
