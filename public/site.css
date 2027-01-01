@@ -98,7 +98,7 @@ header .btn svg{color:var(--gold);width:18px}
 .trail span{opacity:.7}
 .sub:before{width:min(69vw,920px);left:auto;right:-19%;bottom:auto;top:50%;transform:translateY(-50%);opacity:.22}
 .sub .wrap{padding-block:clamp(48px,4.6vw,74px)}
-.sub h1{font-size:clamp(3.5rem,5.2vw,5.2rem);line-height:1.02;max-width:19ch;margin-top:28px;text-wrap:pretty}
+.sub h1{font-size:clamp(3.5rem,5.2vw,5.2rem);line-height:1.02;max-width:19ch;margin-top:28px;text-wrap:balance}
 .sub .intro{max-width:min(62vw,650px)}
 .area .label,.estimate-area .label{color:var(--gold)}
 .area .label:before,.estimate-area .label:before{background:var(--gold)}
@@ -317,9 +317,6 @@ footer a:hover{color:var(--gold);text-decoration:underline}
 .notice-links{display:flex;gap:6px 22px;flex-wrap:wrap}
 @media(prefers-reduced-motion:no-preference){
  a,button,summary{transition:color .18s,background-color .18s,border-color .18s}
- .btn svg,.estimate svg,.places svg:last-child,.more svg,.shot img{transition:transform .32s ease}
- :is(.estimate,.more,.gold,.places a):hover svg:last-child{transform:translateX(3px)}
- .pair .shot:hover img,.field .shot:hover img{transform:scale(1.035)}
 }
 @media(max-width:1130px){
  header,.wrap{width:90%}
