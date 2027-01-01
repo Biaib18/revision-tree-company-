@@ -39,7 +39,7 @@ assert set(guides) == set(guide_services)
 catalog = json.loads((root / "src/permissions.json").read_text(encoding="utf-8"))
 business = {"@type":"LocalBusiness", "@id":base+"#business", "name":company,
             "legalName":legal_name, "alternateName":identity, "telephone":"+15053010830", "email":"fbm.robert@gmail.com", "url":base,
-            "logo":base+"pine.svg", "image":base+"sandia.webp",
+            "logo":base+"pine.svg", "image":base+"projects/crew.webp",
             "areaServed":[place+", NM" for place in locations]}
 cleared_photos = {Path(photo['file']).stem:photo for job in catalog['projects']
                   if job['cleared'] for photo in job['photos']}
@@ -48,9 +48,9 @@ def social_photo(slug):
     if slug in examples:
         key, _, _, w, h, *_ = examples[slug]
     elif slug in ("yard-cleanup", "junk-removal"):
-        key, w, h = "shed-before", 668, 890
+        key, w, h = ("cleanout-kitchen", 1320, 854) if slug == "junk-removal" else ("shed-before", 668, 890)
     else:
-        return "sandia.webp", 2172, 724, "Illustration of the Sandia Mountains at sunset, framed by pine trees"
+        return "revision-share.jpg", 1200, 630, "Revision Tree Company • Albuquerque, New Mexico"
     photo = cleared_photos[key]
     return photo["file"], w, h, photo["alt"]
 
@@ -61,7 +61,7 @@ def read(file):
 def build_brand():
     mark = read("mark.svg")
     lettering = read("wordmark.svg")
-    reverse = mark.replace("#ffcf81", "#461321").replace("#571a29", "#ffcf81")
+    reverse = mark.replace('r="32"', 'r="32" fill="#ffcf81"')
     for name, width, artwork in (("pine.svg", 64, mark),
                                  ("footer-logo.svg", 258, reverse + lettering.replace("#571a29", "#fffaf1")),
                                  ("revision.svg", 258, mark + "\n" + lettering)):
@@ -78,10 +78,11 @@ def page_url(slug):
     return base + (slug + "/" if slug else "")
 
 def service(slug):
+    role = "broker" if slug == "stump-grinding" else "provider"
     return {"@type":"Service", "@id":page_url(slug)+"#service",
             "name":pages[slug][0], "serviceType":pages[slug][0], "url":page_url(slug),
             "description":pages[slug][2], "areaServed":business["areaServed"],
-            "provider":{"@id":business["@id"]}}
+            role:{"@id":business["@id"]}}
 
 def metadata(slug, title, description):
     url = page_url(slug)
@@ -133,6 +134,7 @@ def metadata(slug, title, description):
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{d}">
 <meta property="og:url" content="{url}">
+<meta property="og:locale" content="en_US">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{company}">
 <meta name="robots" content="max-image-preview:large">
@@ -173,25 +175,28 @@ def hero(slug):
     emergency = slug == "emergency-tree-service"
     job = estimate_job(slug) if not emergency else ""
     title = "Tree service in <br><em>Albuquerque</em>" if home else esc(pages[slug][1])
-    intro = ("Tree removal, trimming, stump grinding, yard cleanup and junk removal in Albuquerque, Rio Rancho and the East Mountains."
+    intro = ("We remove trees, prune branches and haul away debris in Albuquerque, Rio Rancho and the East Mountains."
              if home else esc(pages[slug][3]))
-    label = "24/7 storm response" if emergency else company
-    eyebrow = f'<div class="label">{label}</div>'
+    label = "Local guides" if slug in guides else "Service areas" if slug in areas else "Tree &amp; hauling services"
+    eyebrow = f'<div class="trail"><a href="/">Home</a><span>/</span>{label}</div>'
     if home:
         ratings = [r["rating"] for r in catalog["reviews"] if r["cleared"]]
         if ratings:
             average = sum(ratings) / len(ratings)
             stars = f'<span class="stars">{icon("star")*5}</span>' if min(ratings) == 5 else ""
             eyebrow = f'<a class="rating-link" href="#reviews">{stars}<b>{average:.1f}</b><span>{len(ratings)} customer reviews</span></a>'
-    actions = f'''<a class="btn gold" href="#request" data-estimate="{job}">Get a free estimate {icon("arrow")}</a>
+    actions = f'''<a class="btn gold" href="#request" data-estimate="{job}">Get a free estimate</a>
 <a class="btn outline quick-text" href="sms:+15053010830">{icon("msg")} Text a photo</a>'''
-    help_line = f'''<p class="help">{icon("time")} <a href="/emergency-tree-service/">24/7 tree emergencies</a><span>·</span><a href="{phone}">Call Robert</a></p>'''
+    help_line = f'''<p class="help">{icon("phone")} <a href="/emergency-tree-service/">Tree emergency?</a> <a href="{phone}">Call Robert</a></p>'''
     if emergency:
         actions = f'<a class="btn gold" href="{phone}">{icon("phone")} Call 505-301-0830</a>'
         help_line = '<p class="help">Immediate danger? Call 911 and stay clear of fallen wires.</p>'
+    image = ''
+    if home:
+        image = f'<div class="crew"><img src="/projects/crew.webp" width="668" height="890" fetchpriority="high" alt="{esc(cleared_photos["crew"]["alt"])}"></div>'
     return f'''<section class="hero {'home' if home else 'sub'}"><div class="wrap">{eyebrow}
 <h1>{title}</h1><p class="intro">{intro}</p><div class="actions">{actions}</div>
-{help_line}</div></section>'''
+{help_line}</div>{image}</section>'''
 
 def cleanout_photos():
     cards = []
@@ -252,7 +257,7 @@ def community():
         quote = '<blockquote>“'+esc(item['body'])+'”</blockquote>' if item['body'] else '<p class="rating-only">Rating only</p>'
         reviews.append(f"""<article data-year="{date[-4:]}"><div class="review-meta"><b>{name}</b><small>{date}</small></div>
 <strong aria-label="{n} out of 5 stars">{'★'*n}</strong>{quote}
-<a class="proof" href="/{proof}" target="_blank" rel="noopener" aria-label="View original review screenshot for {name}, {date}">View original {icon("arrow")}</a></article>""")
+<a class="proof" href="/{proof}" target="_blank" rel="noopener" aria-label="View original review screenshot for {name}, {date}">View original</a></article>""")
     stars=''.join(f'<label><input type="radio" name="rating" value="{n}" required><span>{n} ★</span></label>' for n in range(1,6))
     return (read('reviews.html').replace('ENDPOINT',endpoint).replace('STARS',stars)
             .replace('GALLERY',''.join(photos)).replace('IMPORTED',''.join(reviews))
@@ -260,21 +265,21 @@ def community():
 
 cards = read("cards.html")
 home_text = f'''<section id="services" class="wrap block">
-<h2 class="ruled">Our services</h2>
+<div class="section-head"><h2>Our services</h2><a class="more" href="#projects">{icon("album-icon")} View our work</a></div>
 <div class="grid">{cards}</div></section>
 <!--WORK-->
 <section class="area" id="area"><div class="wrap split block">
-<div><div class="label">Service area</div><h2>Rooted in Albuquerque</h2>
-<p>From Four Hills to Rio Rancho, we travel across central New Mexico for tree care and hauling. Call Robert to check availability for your neighborhood.</p>
-<a class="more" href="/service-area/">Check your service area {icon("arrow")}</a></div>
+<div><div class="label">Service area</div><h2>Based in Albuquerque</h2>
+<p>We travel across central New Mexico for tree work and hauling. Call with your nearest cross streets to check availability.</p>
+<a class="more" href="/service-area/">Check your service area</a></div>
 <div class="places">
-<a href="/albuquerque/">{icon("pin")} Albuquerque &amp; Four Hills {icon("arrow")}</a>
-<a href="/rio-rancho/">{icon("pin")} Rio Rancho {icon("arrow")}</a>
-<a href="/east-mountains/">{icon("pin")} Tijeras &amp; Edgewood {icon("arrow")}</a>
-<a href="/service-area/">{icon("pin")} Bernalillo &amp; Santa Fe {icon("arrow")}</a></div>
+<a href="/albuquerque/">{icon("pin")} Albuquerque &amp; Four Hills</a>
+<a href="/rio-rancho/">{icon("pin")} Rio Rancho</a>
+<a href="/east-mountains/">{icon("pin")} Tijeras &amp; Edgewood</a>
+<a href="/service-area/">{icon("pin")} Bernalillo &amp; Santa Fe</a></div>
 </div></section>
 <section id="faq" class="block wrap split"><div><div class="label">Before we visit</div><h2>Common questions</h2>
-<a class="more" href="#request" data-estimate="">Request a free estimate {icon("arrow")}</a></div><div>{read("faq.html")}</div></section>'''
+<a class="more" href="#request" data-estimate="">Request a free estimate</a></div><div>{read("faq.html")}</div></section>'''
 
 def details(slug):
     return '<div class="wrap block advice">' + "".join(
@@ -298,7 +303,7 @@ def write_page(slug):
     job = estimate_job(slug)
     if not slug:
         title = "Tree Service in Albuquerque, NM | "+company
-        description = "Tree removal, trimming, stump grinding, brush hauling and junk removal in Albuquerque and Rio Rancho, NM. Call or text 505-301-0830 for a free estimate."
+        description = "Tree removal, trimming, brush hauling and junk removal in Albuquerque, Rio Rancho and the East Mountains. Call or text Robert at 505-301-0830 for a free estimate."
         content = hero(slug) + home_text.replace('<!--WORK-->',community())
     elif slug in notices:
         heading, source, description = notices[slug]
@@ -310,7 +315,7 @@ def write_page(slug):
                              "<p>The review form prepares a text message. We receive your number when you send it and do not publish your number with the review.</p>")
             body = body.replace("<!--WEB-->",callback).replace("<!--REVIEW-METHOD-->", review_method)
         content = ('<article class="wrap policy block"><div class="label">Customer information</div>' + body +
-                   '<p class="fine">Updated <time datetime="2026-12-30">December 30, 2026</time></p>' +
+                   '<p class="fine">Updated <time datetime="2027-01-01">January 1, 2027</time></p>' +
                    '<div class="actions"><a class="btn" href="/#request">Request a free estimate</a></div></article>')
     elif slug == "404":
         title = "Page not found | " + company
@@ -319,6 +324,8 @@ def write_page(slug):
         title = pages[slug][1] + (", NM" if slug in services or slug == "east-mountains" else "") + " | " + company
         description = pages[slug][2]
         content = hero(slug)
+        if slug in examples and slug != "emergency-tree-service":
+            content += project_example(slug)
         content += details(slug)
         if slug in areas or slug in guides or slug == "tree-trimming":
             content += read(slug + ".html")
@@ -328,10 +335,8 @@ def write_page(slug):
         if slug == "junk-removal":
             content = content.replace("{{cleanouts}}", cleanout_photos())
         if slug == "tree-removal":
-            content += """<section class="wrap local-services"><h2>Planning a removal in a tight yard</h2>
-<p>A block wall or tile roof can leave very little room to lower a branch. From a safe spot, take one photo of the tree and another of the path to the street. Tell Robert how wide the gate opens and where a truck can park.</p>
-<p>Let us know if you’d like to keep firewood or have everything hauled away. We cut the stump low. If you need the space cleared below ground, ask Robert to include <a href="/stump-grinding/">stump grinding</a> in your estimate.</p></section>"""
-        if slug in examples:
+            content += read("tree-removal.html")
+        if slug == "emergency-tree-service":
             content += project_example(slug)
     if slug == "emergency-tree-service":
         job = "Other tree work"
@@ -349,18 +354,17 @@ def write_page(slug):
         script += f'<script src="{asset("site.js")}" defer></script>'
     if not slug:
         script += f'<script src="{asset("reviews.js")}" defer></script>'
-    mobile = f'''<div class="mobile" hidden><a class="btn outline" href="{phone}">{icon("phone")}Call Robert</a><a class="btn gold" href="#request">Free estimate {icon("arrow")}</a></div>''' if form else ""
+    mobile = f'''<div class="mobile" hidden><a class="btn outline" href="{phone}">{icon("phone")}Call Robert</a><a class="btn gold" href="#request">Free estimate</a></div>''' if form else ""
     if slug == "emergency-tree-service":
         mobile = f'<div class="mobile" hidden><a class="btn gold" href="{phone}">Call 505-301-0830 for urgent work</a></div>'
-    preloads = '''<link rel="preload" href="/sandia.webp" as="image" media="(min-width:851px)" fetchpriority="high">
-<link rel="preload" href="/sandia-small.webp" as="image" media="(max-width:850px)" fetchpriority="high">''' if form else ""
+    preloads = '<link rel="preload" href="/projects/crew.webp" as="image" fetchpriority="high">' if not slug else ""
     head = ('<title>' + esc(title) + '</title><meta name="robots" content="noindex">'
             if slug == "404" else metadata(slug,title,description))
     html_doc = f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://script.google.com https://script.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:">
-<meta name="theme-color" content="#541d2a">
+<meta name="theme-color" content="#571a29">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" href="/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>

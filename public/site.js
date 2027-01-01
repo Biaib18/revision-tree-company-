@@ -14,6 +14,8 @@ const prompts = {
 };
 function updatePrompt() {
   form.elements.notes.placeholder = prompts[select.value];
+  const grindingNote = document.querySelector("#grinding-note");
+  if (grindingNote) grindingNote.hidden = select.value !== "Stump grinding";
 }
 updatePrompt();
 select.addEventListener('change', updatePrompt);

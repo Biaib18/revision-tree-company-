@@ -5,11 +5,11 @@ The examples illustrate types of jobs. They do not assign a job to a city.
 examples = {
     "tree-removal": ("roof", 540,405,1200,900,
         "How do you remove a tree beside a roof?",
-        "A trunk beside a porch leaves little room for branches to fall. Show Robert the roof, the trunk and the available ground space in one photo taken from a safe distance. Ask whether branches will need to be lowered in sections.",
+        "This tree stood beside a porch. Where there’s little room for branches to fall, we look at whether they can be lowered in sections. A wide photo from a safe spot helps us assess the space.",
         "#request", "Request a tree removal estimate"),
     "tree-trimming": ("canopy", 540,405,1200,900,
         "Can I keep the shade and clear the fence?",
-        "The project photo shows bare upper limbs before and after pruning. When you request an estimate, point out where you want clearance and which part of the yard you want shaded. That gives Robert a specific goal to assess.",
+        "In this yard, the fence line helps show which branches came out. Point out where you need clearance and which part of your yard you want shaded.",
         "#request", "Request a pruning estimate"),
     "stump-grinding": ("evergreen", 320,426,668,890,
         "Can a grinder reach a raised bed?",

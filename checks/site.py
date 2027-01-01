@@ -69,12 +69,13 @@ for path,page in pages.items():
     assert photo['caption'] == page.find('meta',property='og:image:alt')[0]['content']
     assert (root/photo['contentUrl'].removeprefix(origin+'/')).is_file()
     if path in ('/', '/estimate-terms/', '/privacy/'):
-        assert photo['contentUrl']==origin+'/sandia.webp'
+        assert photo['contentUrl']==origin+'/revision-share.jpg'
+        assert (photo['width'],photo['height'])==(1200,630)
     else:
         assert photo['contentUrl'] in linked_images, path
     services = {s['@id']:s for s in graph if s['@type']=='Service'}
     for service in services.values():
-        assert service['provider']['@id'] == graph[0]['@id']
+        assert service['broker' if service['name']=='Stump grinding' else 'provider']['@id'] == graph[0]['@id']
         assert service['url'].removeprefix(origin) in pages
     if path in ('/', '/albuquerque/', '/rio-rancho/'):
         main = page.raw.split('<main id="main">')[1].split('</main>')[0]
@@ -84,6 +85,9 @@ for path,page in pages.items():
             assert 'href="'+item['url'].removeprefix(origin)+'"' in main
     if path=='/':
         assert heading == "Tree service in Albuquerque"
+        assert page.find('img',src='/projects/crew.webp',fetchpriority='high')
+        assert graph[0]['image']==origin+'/projects/crew.webp'
+        assert 'subcontractor' in page.raw.split('id="grinding"')[1].split('</article>')[0]
         assert graph[1]['mainEntity']['@id'] == graph[0]['@id']
         offers = graph[0]['hasOfferCatalog']['itemListElement']
         assert {item['itemOffered']['@id'] for item in offers} == set(services)
@@ -116,6 +120,8 @@ for path,page in pages.items():
             original = root/link['href'].lstrip('/')
             assert origin+link['href'] in images
             assert link['data-alt'] and 0 < preview.stat().st_size < original.stat().st_size
+    if path == '/stump-grinding/':
+        assert 'subcontractor' in desc and 'subcontractor' in page.raw.split('class="intro">')[1].split('</p>')[0]
     if path == '/junk-removal/':
         assert '<option selected>Junk removal</option>' in page.raw
         junk_images = {origin+'/'+photo['file'] for project in projects if project.get('service') == 'junk-removal'

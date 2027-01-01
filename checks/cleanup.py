@@ -38,6 +38,7 @@ with sync_playwright() as pw:
         assert 'yard cleanup in Four Hills? Two piles by the gate.' in page.evaluate('navigator.clipboard.readText()')
         page.select_option('[name=job]',label='Stump grinding')
         assert 'stumps' in page.locator('#request [name=notes]').get_attribute('placeholder')
+        expect(page.locator("#grinding-note")).to_be_visible()
         expect(page.locator('#request [name=notes]')).to_have_value('Two piles by the gate.')
         page.goto(base+'/emergency-tree-service/')
         assert page.locator('.hero .quick-text').count() == 0

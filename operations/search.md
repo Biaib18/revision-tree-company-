@@ -9,6 +9,6 @@
 
 Suggested profile copy
 
-Revision Tree Company provides tree removal, trimming, pruning and stump grinding in Albuquerque, Rio Rancho and surrounding New Mexico communities. Call Robert for a free estimate or text a photo of your tree from a safe spot. Ask about haul-away, keeping wood on site or adding stump grinding to a removal. Emergency tree service is available by phone 24/7. Emergency rates apply.
+Revision Tree Company provides tree removal, trimming, pruning and stump grinding arranged through a subcontractor in Albuquerque, Rio Rancho and surrounding New Mexico communities. Call Robert for a free estimate or text a photo of your tree from a safe spot. Ask about haul-away, keeping wood on site or adding stump grinding to a removal. Call for emergency tree service availability. Emergency rates apply.
 
 The service details above come from the existing website. Confirm continued hours and scope with the owner before changing public listing fields.

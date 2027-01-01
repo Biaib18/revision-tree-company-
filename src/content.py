@@ -3,52 +3,52 @@ services = {
     "tree-removal": (
         "Tree removal", "Tree removal in Albuquerque",
         "Get a free tree removal estimate in Albuquerque or Rio Rancho. Discuss tight access, keeping firewood, hauling debris and adding stump grinding with Robert.",
-        "Taking down a tree is only part of the job. Decide what should leave the property and what you’d like to keep.",
+        "We plan the removal around your home, nearby trees and access to the yard. Choose what happens to the wood before we price the job.",
         [
-            ("Which tree needs to come down?", "Tell Robert where the tree stands and what’s nearby. A tree over a garage needs a different approach from one in an open yard. If there’s more than one tree, label them in your photos or describe them from the street."),
-            ("What happens to the wood?", "We cut the stump low. We can haul the branches and wood away, then rake and blow the work area. If you want to keep some wood, tell us where you’d like it left before we price the job."),
-            ("Planning to use the space again?", "A low stump can still get in the way of a path or planting bed. Tell Robert if you’d like grinding included in the estimate. If only a few branches are causing trouble, ask whether pruning would solve the problem.")
+            ("Which trees need to go?", "If there’s more than one, mark them on a photo or describe each one from the street. Mention any branches that cross a property line."),
+            ("Access to the yard", "A narrow gate or a tile roof can change how we take the tree down. Measure the gate if it’s safe to do so, and let us know where we can park."),
+            ("Wood and cleanup", "We cut the stump low. We can leave logs where you want them, haul away branches and rake or blow the work area. Confirm those details in your estimate.")
         ]),
     "tree-trimming": (
         "Trimming and pruning", "Tree trimming in Albuquerque",
         "Ask Revision Tree Company about pruning dead branches, thinning crowded growth and clearing roofs or paths in Albuquerque and Rio Rancho. Free estimates.",
-        "Show us what’s getting in the way, whether it’s a low limb over the driveway or branches brushing the roof.",
+        "We prune dead or damaged branches and clear space over roofs, driveways and walkways.",
         [
-            ("Clearance for roofs and walkways", "Tell us how you use the space under the tree. For a driveway, mention taller vehicles or trailers. For a roof, a picture from the ground showing the roofline and the canopy helps us see where the branches reach."),
-            ("Deadwood and crowded branches", "Point out broken limbs or areas where branches rub together. We’ll discuss which cuts address the problem and how much shade you want to keep. A photo of the whole crown is more helpful than a close-up alone."),
-            ("When to call instead of texting", "If a limb has split and is hanging over an entrance or a parked vehicle, stay clear and call for emergency service. Never climb up to inspect damage or move a branch near a wire.")
+            ("Roof and driveway clearance", "A ground-level photo that includes the roofline helps us see how far branches reach. For a driveway, include the height of any trailer or tall vehicle that needs to pass."),
+            ("Crowded branches", "When branches cross and rub, point out the area of concern. A photo of the entire crown helps us see how those branches fit into the tree."),
+            ("Broken or hanging limbs", "Stay clear of a split limb, especially near entrances, vehicles and power lines. Call for emergency service instead of approaching the tree for a photo.")
         ]),
     "stump-grinding": (
         "Stump grinding", "Stump grinding in Albuquerque",
-        "Request a stump grinding estimate for a new or existing stump in Albuquerque, Rio Rancho or the East Mountains. Find out how access and utilities affect the job.",
-        "We can grind an old stump or quote grinding alongside a tree removal. A few measurements help us plan equipment access.",
+        "Revision Tree Company arranges stump grinding through a subcontractor in Albuquerque, Rio Rancho and the East Mountains. Request a free estimate.",
+        "We arrange stump grinding through a subcontractor. Final pricing depends on measurements, access and utility clearance.",
         [
-            ("Start with the stump", "If the area is safe, measure across the widest part at ground level. Count any additional stumps and tell us if roots extend into a walkway or planting bed. A wide photo gives us a sense of the space around each one."),
-            ("Check the route into the yard", "Note your narrowest gate opening, steps, slopes and tight turns. Tell Robert about irrigation lines, buried pet fences or nearby utilities. We confirm access and utility clearance before grinding."),
-            ("What stays in the ground?", "Grinding breaks up the stump below the surface. Roots can remain beyond the area we grind. Tell us if you plan to pave, replant or put up a fence so we can discuss depth and what to do with the chips.")
+            ("Stump size", "Count the stumps and measure each one at its widest point at ground level, if safe. Include a photo of any roots extending into a path or planting bed."),
+            ("Underground lines", "Point out irrigation, buried pet fences and other underground lines. Utility clearance must be confirmed before grinding."),
+            ("Plans for the space", "Grinding removes the stump below the surface. Roots can remain beyond the stump. If you plan to pave, replant or build a fence, discuss depth and chip cleanup with Robert.")
         ]),
     "yard-cleanup": (
         "Yard cleanup", "Yard cleanup and brush hauling in Albuquerque",
         "Get a free estimate for yard cleanup and brush hauling in Albuquerque or Rio Rancho. Text Robert a photo of the pile and the route to the driveway.",
-        "Need branches, brush or tumbleweeds hauled away? Send Robert a photo of the pile and tell him which part of the yard needs clearing.",
+        "We gather and haul away loose branches, brush and tumbleweeds from yards and driveways.",
         [
-            ("What needs to go?", "Tell us what’s in the pile and what should stay. If you want to keep larger logs for firewood, point them out when you request an estimate. For mixed debris, describe the other materials so we can confirm what we can take."),
-            ("What affects the estimate?", "A pile at the curb takes less time to reach than loose branches behind a narrow gate. Include the number of piles, their approximate height and the distance to the driveway. Mention steps, gravel and any plants along the route."),
-            ("What should I photograph?", "From a safe spot, take one wide photo of the area and another of the path to the street. Include your city or neighborhood. Leave debris where it is and stay away from downed wires or hanging limbs.")
+            ("What should stay?", "Point out any wood you want to keep. If your pile includes other materials, list them so we can confirm what we can take."),
+            ("How much needs hauling?", "A wide photo shows the size of the pile. Tell us how many piles there are and whether the crew will need to gather scattered branches."),
+            ("Access and safety", "Mention narrow gates, steps and the distance to the driveway. Leave debris in place and stay away from downed wires or hanging limbs.")
         ]),
     "junk-removal": (
         "Junk removal", "Junk removal in Albuquerque",
         "Need junk hauled away in Albuquerque or Rio Rancho? Text Robert a photo of the items and where they’re located for a free junk removal estimate.",
-        "Ready to clear some space? Show us what you want hauled away and what stays. Robert will confirm which items we can take and give you a free estimate.",
+        "From a single pile to a house cleanout, send Robert a list or photos. He’ll confirm which items we can take.",
         [
-            ("What needs to go?", "Send a list or a wide photo of the items. Mention anything especially large or heavy. If you’re unsure about a material, ask Robert before moving it or adding it to the pile."),
-            ("Where are the items?", "Tell us whether the pile is beside the driveway, behind a gate or tucked away in the yard. Include any steps, tight turns or parking limits between the items and the truck."),
-            ("How do I plan a pickup?", "Start with your city or neighborhood and the date you’d like the space cleared. Confirm the items, price and pickup time with Robert before the visit. Point out anything nearby that needs to stay.")
+            ("Items for pickup", "Flag anything large or heavy. If you’re unsure about a material, check with Robert before moving it."),
+            ("Access to the property", "Describe the route from the items to the truck, including stairs, narrow doors, gates and parking restrictions."),
+            ("Pickup arrangements", "Include your neighborhood and preferred date. Confirm the items, price and pickup time with Robert before the visit.")
         ]),
     "emergency-tree-service": (
-        "Emergency tree service", "24/7 emergency tree service in Albuquerque",
-        "Call Robert at 505-301-0830 for 24/7 emergency tree service in Albuquerque and nearby communities. Stay clear of broken limbs and downed lines. Emergency rates apply.",
-        "For a fallen tree, split trunk or hanging branch, call Robert directly, day or night. Emergency rates apply.",
+        "Emergency tree service", "Emergency tree service in Albuquerque",
+        "Call Robert at 505-301-0830 for Emergency tree service in Albuquerque and nearby communities. Stay clear of broken limbs and downed lines. Emergency rates apply.",
+        "For a fallen tree, split trunk or hanging branch, call Robert for availability. Emergency rates apply.",
         [
             ("Is anyone in immediate danger?", "Call 911 for injuries, fire or immediate danger. If a tree touches a power line or a wire is down, keep everyone well away and call the electric utility. Treat every wire as live."),
             ("While you wait", "Keep children, pets and vehicles out of the area. Use another entrance if a limb is hanging over a doorway. Avoid pulling on branches or cutting a fallen tree. Broken wood can shift suddenly."),
@@ -68,7 +68,7 @@ areas = {
     "rio-rancho": (
         "Rio Rancho", "Tree service in Rio Rancho, NM",
         "Get a free quote for tree removal, trimming or stump grinding in Rio Rancho, NM. Discuss debris pickup, side-yard access and storm damage with Robert.",
-        "Revision Tree Company provides tree removal, trimming, stump grinding and storm cleanup for Rio Rancho homeowners.",
+        "We remove trees, prune branches and clear storm debris from Rio Rancho yards. We can also arrange stump grinding through a subcontractor.",
         [
             ("Planning a Rio Rancho visit", "Give us your nearest major cross streets and say whether the tree is in the front, side or back yard. If a block wall separates the yard from an open lot, let us know which entrance we have permission to use."),
             ("Removing a tree in a landscaped yard", "Point out gravel beds, drip lines and any plants you want us to protect. If you’re replacing the tree, ask us to price stump grinding alongside removal and explain where you plan to plant."),
@@ -99,10 +99,10 @@ guides = {
     "when-to-trim-trees": (
         "Pruning guide", "When to trim trees in Albuquerque",
         "January through March is a good time to prune many deciduous trees in Albuquerque. Learn when to trim evergreens and when a damaged limb needs urgent attention.",
-        "For many trees that lose their leaves, plan routine pruning from January through March, before the buds show color. Check the tree as well as the calendar.",
+        "For many trees that lose their leaves, plan routine pruning from January through March, before the buds show color. Spring-flowering trees may need a different schedule.",
         [
             ("Has the tree lost its leaves?", "On a bare tree you can see where branches cross and which limbs reach the roof. If you took a summer photo, bring it to the estimate. It can show which branches shade the patio or a west-facing window when you need that shade most."),
-            ("What about evergreens?", "For routine pruning, New Mexico State University recommends waiting until near the end of dormancy, just before new growth starts. If you’re unsure what kind of tree you have, a photo of the whole tree and its foliage can help Robert plan the visit."),
+            ("What about evergreens?", "For routine pruning, New Mexico State University recommends waiting until near the end of dormancy, just before new growth starts."),
             ("What if the buds are opening?", "Once you see color in the swelling buds, the preferred winter window for many deciduous trees has passed. Tell Robert what you want to accomplish. A branch rubbing the roof and a tree you’d like to reshape may call for different timing.")
         ]),
     "albuquerque-green-waste": (

@@ -4,7 +4,7 @@ Primary address is https://revisiontreecompany.com/. The website is a static dir
 
 ## Release status
 
-This package contains the independent build and deployment recipe. It does not prove that a hosting or DNS change has occurred. Before going live, confirm the recipient, configure the web form and verify delivery. Until that happens the default build prepares a text message for the customer to send and offers direct phone links. No online callback button appears without a configured endpoint. Use real, authorized job photos only. The current art is the company's original Sandia illustration.
+This package contains the independent build and deployment recipe. It does not prove that a hosting or DNS change has occurred. Before going live, confirm the recipient, configure the web form and verify delivery. Until that happens the default build prepares a text message for the customer to send and offers direct phone links. No online callback button appears without a configured endpoint. Use real, authorized job photos only. The homepage photograph is the approved crew image. Never add unverified equipment, credentials or hours. Stump grinding is subcontracted.
 
 ## Run, edit and move the site
 
@@ -80,7 +80,7 @@ The public business email address is owner-approved. Contact options include cal
 
 The build includes small WebP previews under public/previews. After changing approved project photos run `sh operations/previews.sh` with Node and ImageMagick installed, review the previews and commit them with the originals. Remove unused previews when retiring a photo. The normal Python build uses checked-in files. The project viewer, direct links and image sitemap use full originals. With scripting disabled the browser loads native linked previews.
 
-Run checks/cleanup.py to verify estimate selection, photo links and urgent call options. Run checks/gallery.py with the local test server to check that gallery files stay off the initial screen, all 31 originals remain accessible and the enlarged images use the original URLs. City pages suggest an editable service location. Emergency work goes directly to the phone line. Estimates are drafts and require the visitor to send them.
+Run checks/cleanup.py to verify estimate selection, photo links and urgent call options. Run checks/gallery.py with the local test server to check that only the crew photo loads initially, all 31 originals remain accessible and the enlarged images use the original URLs. City pages suggest an editable service location. Emergency work goes directly to the phone line. Estimates are drafts and require the visitor to send them.
 
 ### Business identity and customer notices
 
@@ -99,7 +99,7 @@ The header uses an outlined vector wordmark and a pine emblem. Edit src/wordmark
 
 ### Website design and navigation
 
-The Sandia artwork and original project album are local. The service illustrations live in src/cards.html. The service area uses public/ridge.svg. The build makes a reversed footer logo from the same SVG source as the masthead. The navigation in public/nav.js supports touch and keyboard interaction, with a native disclosure for the services menu. Small screens show the call and estimate bar between the opening section and the request form.
+The homepage reuses the original crew WebP. The project gallery loads other images on demand. The line icons live in src/cards.html. Growth rings in public/rings.svg and the 1200 × 630 sharing image in public/revision-share.jpg are local. The two Sandia files remain available to old links. The service area uses public/ridge.svg. The build makes a reversed footer logo from the same SVG source as the masthead. The navigation in public/nav.js supports touch and keyboard interaction, with a native disclosure for the services menu. Small screens show the call and estimate bar between the opening section and the request form.
 
 DM Sans and Newsreader are self-hosted Latin variable fonts from Fontsource, under the SIL Open Font License. The font files and licenses live in public/fonts. There is no external font request, CDN library, tracking pixel or third-party widget. Keep the license files alongside the fonts. The featured flag on approved reviews controls initial placement only. Year filters and the full archive include every approved review.
 
